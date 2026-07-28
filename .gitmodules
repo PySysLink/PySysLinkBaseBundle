@@ -1,0 +1,15 @@
+[submodule "submodules/PySysLinkBase"]
+	path = submodules/PySysLinkBase
+	url = git@github.com:PySysLink/PySysLinkBase.git
+[submodule "submodules/BlockTypeSupportsBasicCommunication"]
+	path = submodules/BlockTypeSupportsBasicCommunication
+	url = git@github.com:PySysLink/BlockTypeSupportsBasicCommunication.git
+[submodule "submodules/BlockTypeSupportsBasicPython"]
+	path = submodules/BlockTypeSupportsBasicPython
+	url = git@github.com:PySysLink/BlockTypeSupportsBasicPython.git
+[submodule "submodules/BlockTypeSupportsBasicCpp"]
+	path = submodules/BlockTypeSupportsBasicCpp
+	url = git@github.com:PySysLink/BlockTypeSupportsBasicCpp.git
+[submodule "submodules/BlockLibrariesBasicBlocksBasicCpp"]
+	path = submodules/BlockLibrariesBasicBlocksBasicCpp
+	url = git@github.com:PySysLink/BlockLibrariesBasicBlocksBasicCpp.git
