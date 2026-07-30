@@ -51,3 +51,4 @@ RUN cmake -B build \
 RUN cmake --build build
 
 RUN cmake --install build
+
