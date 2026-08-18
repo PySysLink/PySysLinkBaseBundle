@@ -6,7 +6,6 @@ project(
 )
 
 include(ExternalProject)
-include(InstallRequiredSystemLibraries)
 
 # ------------------------------------------------------------
 # Installation prefix
@@ -47,80 +46,44 @@ set(COMMON_CMAKE_ARGS
 )
 
 # ------------------------------------------------------------
-# Build PySysLinkBase
+# Components
 # ------------------------------------------------------------
 
 ExternalProject_Add(
     PySysLinkBase
-
-    SOURCE_DIR
-        ${CMAKE_CURRENT_SOURCE_DIR}/submodules/PySysLinkBase
-
-    CMAKE_ARGS
-        ${COMMON_CMAKE_ARGS}
-
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/PySysLinkBase
+    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
     BUILD_ALWAYS OFF
 )
 
-# ------------------------------------------------------------
-# Build BlockTypeSupports
-# ------------------------------------------------------------
-
 ExternalProject_Add(
     BlockTypeSupportsBasicCpp
-
-    SOURCE_DIR
-        ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockTypeSupportsBasicCpp
-
-    DEPENDS
-        PySysLinkBase
-
-    CMAKE_ARGS
-        ${COMMON_CMAKE_ARGS}
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockTypeSupportsBasicCpp
+    DEPENDS PySysLinkBase
+    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
 )
 
 ExternalProject_Add(
     BlockTypeSupportsBasicPython
-
-    SOURCE_DIR
-        ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockTypeSupportsBasicPython
-
-    DEPENDS
-        PySysLinkBase
-
-    CMAKE_ARGS
-        ${COMMON_CMAKE_ARGS}
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockTypeSupportsBasicPython
+    DEPENDS PySysLinkBase
+    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
 )
 
 ExternalProject_Add(
     BlockTypeSupportsBasicCommunication
-
-    SOURCE_DIR
-        ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockTypeSupportsBasicCommunication
-
-    DEPENDS
-        PySysLinkBase
-
-    CMAKE_ARGS
-        ${COMMON_CMAKE_ARGS}
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockTypeSupportsBasicCommunication
+    DEPENDS PySysLinkBase
+    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
 )
-
-# ------------------------------------------------------------
-# Build block libraries
-# ------------------------------------------------------------
 
 ExternalProject_Add(
     BlockLibrariesBasicBlocksBasicCpp
-
-    SOURCE_DIR
-        ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockLibrariesBasicBlocksBasicCpp
-
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockLibrariesBasicBlocksBasicCpp
     DEPENDS
         PySysLinkBase
         BlockTypeSupportsBasicCpp
-
-    CMAKE_ARGS
-        ${COMMON_CMAKE_ARGS}
+    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
 )
 
 # ------------------------------------------------------------
@@ -129,6 +92,7 @@ ExternalProject_Add(
 
 add_custom_target(
     PySysLinkBaseBundle_All
+    ALL
     DEPENDS
         PySysLinkBase
         BlockTypeSupportsBasicCpp
@@ -175,14 +139,9 @@ set(CPACK_GENERATOR "DEB;RPM;TGZ")
 
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Pello Usabiaga")
 
-set(CPACK_DEBIAN_PACKAGE_DEPENDS
-    "libboost-all-dev,
-     libyaml-cpp-dev,
-     libspdlog-dev,
-     libfmt-dev,
-     libhdf5-dev,
-     python3"
-)
+# Only actual runtime dependencies.
+# Python is currently the only non-system dependency left.
+# set(CPACK_DEBIAN_PACKAGE_DEPENDS "libpython3.14")
 
 find_program(DPKG_CMD dpkg)
 

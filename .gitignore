@@ -1,5 +1,10 @@
 .vscode
 .VSCodeCounter
+_CPack_Packages
+
+*.deb
+*.rpm
+*.tar.gz
 
 ##### Windows
 # Windows thumbnail cache files
