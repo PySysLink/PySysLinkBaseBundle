@@ -1,54 +1,140 @@
-FROM ubuntu:24.04
+FROM rockylinux:8
+
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt update && apt install -y \
-    build-essential \
-    cmake \
-    ninja-build \
-    git \
-    pkg-config \
-    libboost-all-dev \
-    libeigen3-dev \
-    libyaml-cpp-dev \
-    libhdf5-dev \
-    libspdlog-dev \
-    python3 \
-    python3-dev \
-    python3-pip \
-    && rm -rf /var/lib/apt/lists/*
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
 
+# Enable additional repositories
+RUN dnf -y update && \
+    dnf -y install epel-release dnf-plugins-core && \
+    dnf config-manager --set-enabled powertools && \
+    dnf clean all && \
+    rm -rf /var/cache/dnf
+
+RUN dnf -y update && \
+    dnf -y install \
+        gcc \
+        gcc-c++ \
+        make \
+        cmake \
+        ninja-build \
+        git \
+        pkg-config \
+        boost-devel \
+        eigen3-devel \
+        yaml-cpp-devel \
+        hdf5-devel \
+        hdf5-static \
+        python3.11 \
+        python3.11-devel \
+        python3.11-pip \
+        rpm-build \
+        zlib-static \
+        libstdc++-static \
+        yaml-cpp-static \
+        && \
+    dnf clean all && \
+    rm -rf /var/cache/dnf
+
+# HighFive
 RUN git clone --depth 1 --branch v2.10.0 \
-    https://github.com/BlueBrain/HighFive.git /tmp/HighFive \
-    && cmake -S /tmp/HighFive \
-             -B /tmp/HighFive/build \
-             -DHIGHFIVE_USE_BOOST=OFF \
-             -DHIGHFIVE_USE_EIGEN=ON \
-             -DCMAKE_INSTALL_PREFIX=/usr/local \
-    && cmake --build /tmp/HighFive/build \
-    && cmake --install /tmp/HighFive/build
+        https://github.com/BlueBrain/HighFive.git /tmp/HighFive && \
+    cmake -S /tmp/HighFive \
+        -B /tmp/HighFive/build \
+        -G Ninja \
+        -DHIGHFIVE_USE_BOOST=OFF \
+        -DHIGHFIVE_USE_EIGEN=ON \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr/local && \
+    cmake --build /tmp/HighFive/build && \
+    cmake --install /tmp/HighFive/build && \
+    rm -rf /tmp/HighFive
 
-RUN git clone https://github.com/open62541/open62541.git /tmp/open62541 && \
+# open62541
+RUN git clone --depth 1 \
+        https://github.com/open62541/open62541.git /tmp/open62541 && \
     cd /tmp/open62541 && \
     git submodule update --init --recursive && \
     cmake -S . \
-          -B build \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_INSTALL_PREFIX=/usr/local && \
-    cmake --build build -j"$(nproc)" && \
+        -B build \
+        -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+        -DCMAKE_INSTALL_PREFIX=/usr/local && \
+    cmake --build build && \
     cmake --install build && \
     rm -rf /tmp/open62541
 
+ENV PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/local/lib64/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig
+
 WORKDIR /opt/pysyslink
+
+RUN git clone --depth 1 https://github.com/erdc-cm/szip.git /tmp/szip && \
+    cd /tmp/szip && \
+    ./configure --prefix=/usr && \
+    make -j$(nproc) && \
+    make install && \
+    cp src/.libs/libsz.a /usr/lib64/libsz.a && \
+    cp src/.libs/libsz.so* /usr/lib64/ && \
+    ldconfig && \
+    rm -rf /tmp/szip
+
+
+RUN git clone --depth 1 --branch 9.1.0 \
+        https://github.com/fmtlib/fmt.git /tmp/fmt && \
+    cmake -S /tmp/fmt \
+        -B /tmp/fmt/build \
+        -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DBUILD_SHARED_LIBS=OFF \
+        -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+        -DFMT_TEST=OFF \
+        -DFMT_DOC=OFF \
+        -DFMT_INSTALL=ON \
+        -DCMAKE_INSTALL_PREFIX=/usr/local && \
+    cmake --build /tmp/fmt/build && \
+    cmake --install /tmp/fmt/build && \
+    rm -rf /tmp/fmt
+
+# spdlog
+RUN git clone --depth 1 --branch v1.14.1 \
+        https://github.com/gabime/spdlog.git /tmp/spdlog && \
+    cmake -S /tmp/spdlog \
+        -B /tmp/spdlog/build \
+        -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DSPDLOG_BUILD_SHARED=OFF \
+        -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+        -DSPDLOG_FMT_EXTERNAL=OFF \
+        -DSPDLOG_BUILD_EXAMPLE=OFF \
+        -DSPDLOG_BUILD_TESTS=OFF \
+        -DSPDLOG_BUILD_BENCH=OFF \
+        -DCMAKE_INSTALL_PREFIX=/usr/local && \
+    cmake --build /tmp/spdlog/build && \
+    cmake --install /tmp/spdlog/build && \
+    rm -rf /tmp/spdlog
+
+# RUN grep -R "SPDLOG_FMT_EXTERNAL" /usr/local/include/spdlog \
+#     /usr/local/lib/cmake/spdlog 2>/dev/null
+
+# RUN ls -R /usr/local/include/spdlog/fmt
+
+# RUN find /usr/local/include/spdlog -name 'core.h' -o -name 'fmt.h'
 
 COPY . .
 
-RUN cmake -B build \
+RUN rm -rf build
+
+RUN cmake -S . \
+    -B build \
     -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_INSTALL_PREFIX=/opt/pysyslink/install
+    -DCMAKE_INSTALL_PREFIX=/opt/pysyslink/install 
 
 RUN cmake --build build
 
 RUN cmake --install build
 
+RUN cd build && cpack

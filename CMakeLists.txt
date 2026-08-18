@@ -153,6 +153,16 @@ if(DPKG_CMD)
     )
 endif()
 
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64")
+    set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+    set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "arm64")
+else()
+    message(FATAL_ERROR
+        "Unsupported architecture: ${CMAKE_SYSTEM_PROCESSOR}"
+    )
+endif()
+
 # ------------------------------------------------------------
 # RPM
 # ------------------------------------------------------------
