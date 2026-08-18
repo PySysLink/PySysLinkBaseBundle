@@ -69,7 +69,6 @@ RUN git clone --depth 1 \
 
 ENV PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/local/lib64/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig
 
-WORKDIR /opt/pysyslink
 
 RUN git clone --depth 1 https://github.com/erdc-cm/szip.git /tmp/szip && \
     cd /tmp/szip && \
@@ -116,12 +115,9 @@ RUN git clone --depth 1 --branch v1.14.1 \
     cmake --install /tmp/spdlog/build && \
     rm -rf /tmp/spdlog
 
-# RUN grep -R "SPDLOG_FMT_EXTERNAL" /usr/local/include/spdlog \
-#     /usr/local/lib/cmake/spdlog 2>/dev/null
+    
+WORKDIR /opt/pysyslink
 
-# RUN ls -R /usr/local/include/spdlog/fmt
-
-# RUN find /usr/local/include/spdlog -name 'core.h' -o -name 'fmt.h'
 
 COPY . .
 
@@ -138,3 +134,6 @@ RUN cmake --build build
 RUN cmake --install build
 
 RUN cd build && cpack
+
+RUN mkdir -p /opt/pysyslink/artifacts && \
+    cp build/*.deb build/*.rpm build/*.tar.gz /opt/pysyslink/artifacts/

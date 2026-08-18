@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Extract version
+        id: version
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Building version ${VERSION}"
+
+      - name: Check Docker
+        run: docker version
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --build-arg VERSION=${{ steps.version.outputs.version }} \
+            -t pysyslink-build:${{ steps.version.outputs.version }} \
+            .
+
+      - name: Extract packages
+        run: |
+          mkdir -p artifacts
+
+          docker create \
+            --name pysyslink-build-container \
+            pysyslink-build:${{ steps.version.outputs.version }}
+
+          docker cp \
+            pysyslink-build-container:/opt/pysyslink/artifacts/. \
+            artifacts/
+
+          docker rm pysyslink-build-container
+
+      - name: List artifacts
+        run: |
+          ls -lh artifacts/
+          file artifacts/*
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.deb
+            artifacts/*.rpm
+            artifacts/*.tar.gz
+          generate_release_notes: true
