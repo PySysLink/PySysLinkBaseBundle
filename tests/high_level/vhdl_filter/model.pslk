@@ -1,0 +1,742 @@
+{
+ "version": 1,
+ "simulation_configuration": "simulation_options.yaml",
+ "initialization_python_script_path": "init_script.py",
+ "toolkit_configuration_path": "toolkit_config.yaml",
+ "blocks": [
+  {
+   "id": "source",
+   "blockLibrary": "composed_blocks",
+   "blockType": "SignalGenerator",
+   "label": "source",
+   "x": 60,
+   "y": 200,
+   "rotation": 0,
+   "inputPorts": 0,
+   "outputPorts": 1,
+   "inputPortTypes": [],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "TimeDomain": {
+     "type": "enum",
+     "value": "discrete",
+     "metadata": {
+      "options": [
+       "continuous",
+       "discrete"
+      ]
+     }
+    },
+    "ContinuousSampleTimeGroup": {
+     "type": "int",
+     "value": 1,
+     "metadata": {
+      "visibleWhen": {
+       "TimeDomain": "continuous"
+      }
+     }
+    },
+    "SampleTime": {
+     "type": "double",
+     "value": "sample_time",
+     "metadata": {
+      "visibleWhen": {
+       "TimeDomain": "discrete"
+      }
+     }
+    },
+    "Waveform": {
+     "type": "enum",
+     "value": "sine",
+     "metadata": {
+      "options": [
+       "sine",
+       "square",
+       "triangle",
+       "sawtooth"
+      ]
+     }
+    },
+    "Amplitude": {
+     "type": "double",
+     "value": "amplitude"
+    },
+    "Offset": {
+     "type": "double",
+     "value": 0
+    },
+    "Frequency": {
+     "type": "double",
+     "value": 1.3,
+     "metadata": {
+      "unit": "Hz"
+     }
+    },
+    "Phase": {
+     "type": "double",
+     "value": 0,
+     "metadata": {
+      "unit": "rad"
+     }
+    },
+    "DutyCycle": {
+     "type": "double",
+     "value": 0.5,
+     "metadata": {
+      "description": "Part of the period with the high value",
+      "visibleWhen": {
+       "Waveform": "square"
+      }
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "sine",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 100,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 0,
+    "output_ports": 1,
+    "input_port_types": [],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "enable_source",
+   "blockLibrary": "composed_blocks",
+   "blockType": "SignalGenerator",
+   "label": "enable_source",
+   "x": 60,
+   "y": 80,
+   "rotation": 0,
+   "inputPorts": 0,
+   "outputPorts": 1,
+   "inputPortTypes": [],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "TimeDomain": {
+     "type": "enum",
+     "value": "discrete",
+     "metadata": {
+      "options": [
+       "continuous",
+       "discrete"
+      ]
+     }
+    },
+    "ContinuousSampleTimeGroup": {
+     "type": "int",
+     "value": 1,
+     "metadata": {
+      "visibleWhen": {
+       "TimeDomain": "continuous"
+      }
+     }
+    },
+    "SampleTime": {
+     "type": "double",
+     "value": "sample_time",
+     "metadata": {
+      "visibleWhen": {
+       "TimeDomain": "discrete"
+      }
+     }
+    },
+    "Waveform": {
+     "type": "enum",
+     "value": "square",
+     "metadata": {
+      "options": [
+       "sine",
+       "square",
+       "triangle",
+       "sawtooth"
+      ]
+     }
+    },
+    "Amplitude": {
+     "type": "double",
+     "value": 1
+    },
+    "Offset": {
+     "type": "double",
+     "value": 0
+    },
+    "Frequency": {
+     "type": "double",
+     "value": 1,
+     "metadata": {
+      "unit": "Hz"
+     }
+    },
+    "Phase": {
+     "type": "double",
+     "value": 0.02,
+     "metadata": {
+      "unit": "rad"
+     }
+    },
+    "DutyCycle": {
+     "type": "double",
+     "value": 0.755,
+     "metadata": {
+      "description": "Part of the period with the high value",
+      "visibleWhen": {
+       "Waveform": "square"
+      }
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "square",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 100,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 0,
+    "output_ports": 1,
+    "input_port_types": [],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "enable",
+   "blockLibrary": "composed_blocks",
+   "blockType": "CompareToConstant",
+   "label": "enable",
+   "x": 240,
+   "y": 80,
+   "rotation": 0,
+   "inputPorts": 1,
+   "outputPorts": 1,
+   "inputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 1,
+     "signal_value_type": "bool"
+    }
+   ],
+   "properties": {
+    "DataType": {
+     "type": "enum",
+     "value": "double",
+     "metadata": {
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>"
+      ]
+     }
+    },
+    "Operator": {
+     "type": "enum",
+     "value": ">",
+     "metadata": {
+      "options": [
+       "<",
+       "<=",
+       ">",
+       ">=",
+       "==",
+       "!="
+      ]
+     }
+    },
+    "Constant": {
+     "type": "DataType",
+     "value": 0
+    },
+    "ZeroCrossingDetection": {
+     "type": "bool",
+     "value": true,
+     "metadata": {
+      "description": "Make the solver step exactly when the result changes"
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "> 0",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 80,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 1,
+    "output_ports": 1,
+    "input_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 1,
+      "signal_value_type": "bool"
+     }
+    ],
+    "input_port_labels": [
+     null
+    ],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "filter",
+   "blockLibrary": "ghdl_library",
+   "blockType": "GHDL",
+   "label": "filter",
+   "x": 400,
+   "y": 120,
+   "rotation": 0,
+   "inputPorts": 2,
+   "outputPorts": 1,
+   "inputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "bool"
+    },
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 1,
+     "signal_value_type": "double"
+    }
+   ],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 2,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "VhdlFiles": {
+     "type": "file[]",
+     "value": [
+      "moving_average.vhd"
+     ],
+     "metadata": {
+      "description": "In the order in which they have to be analyzed, the top entity usually is in the last one",
+      "filters": {
+       "VHDL": [
+        "vhd",
+        "vhdl"
+       ]
+      }
+     }
+    },
+    "TopEntity": {
+     "type": "string",
+     "value": "",
+     "metadata": {
+      "description": "By default, the last entity of the last file"
+     }
+    },
+    "Generics": {
+     "type": "string[]",
+     "value": [
+      "LENGTH_BITS=3"
+     ],
+     "metadata": {
+      "description": "Values for the generics of the top entity, like WIDTH=8"
+     }
+    },
+    "VhdlStandard": {
+     "type": "enum",
+     "value": "08",
+     "metadata": {
+      "options": [
+       "93",
+       "02",
+       "08",
+       "19"
+      ]
+     }
+    },
+    "ClockPort": {
+     "type": "string",
+     "value": "clk"
+    },
+    "ResetPort": {
+     "type": "string",
+     "value": "rst_n",
+     "metadata": {
+      "description": "Only used at the beginning of the simulation (optional)"
+     }
+    },
+    "ResetActiveLevel": {
+     "type": "bool",
+     "value": false
+    },
+    "ResetCycles": {
+     "type": "int",
+     "value": 1,
+     "metadata": {
+      "min": 0
+     }
+    },
+    "SampleTime": {
+     "type": "double",
+     "value": "sample_time",
+     "metadata": {
+      "description": "Period of the clock"
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "moving_average",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 2,
+    "output_ports": 1,
+    "input_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "bool"
+     },
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 1,
+      "signal_value_type": "double"
+     }
+    ],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 2,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [
+     "enable",
+     "sample"
+    ],
+    "output_port_labels": [
+     "average"
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "filter_scope",
+   "blockLibrary": "scope_library",
+   "blockType": "scope",
+   "label": "filter_scope",
+   "x": 640,
+   "y": 120,
+   "rotation": 0,
+   "inputPorts": 2,
+   "outputPorts": 0,
+   "inputPortTypes": [
+    {
+     "port_category": "Inherited",
+     "inheritance_group": 0,
+     "supported_port_types_for_inheritance": [
+      "FullySupportedSignalValueType.Any"
+     ]
+    },
+    {
+     "port_category": "Inherited",
+     "inheritance_group": 0,
+     "supported_port_types_for_inheritance": [
+      "FullySupportedSignalValueType.Any"
+     ]
+    }
+   ],
+   "outputPortTypes": [],
+   "properties": {
+    "InputPortNumber": {
+     "type": "int",
+     "value": 2
+    },
+    "PlotFormat": {
+     "type": "enum",
+     "value": "interactive",
+     "metadata": {
+      "label": "Plot format",
+      "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+      "options": [
+       "interactive",
+       "static"
+      ]
+     }
+    },
+    "CustomPlot": {
+     "type": "bool",
+     "value": false,
+     "metadata": {
+      "label": "Custom plot",
+      "description": "Draw the plot with a matplotlib script"
+     }
+    },
+    "PlotScript": {
+     "type": "code",
+     "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+     "metadata": {
+      "label": "Plot script",
+      "language": "python",
+      "visibleWhen": {
+       "CustomPlot": true
+      }
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "scope",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 2,
+    "output_ports": 0,
+    "input_port_types": [
+     {
+      "port_category": "Inherited",
+      "inheritance_group": 0,
+      "supported_port_types_for_inheritance": [
+       "FullySupportedSignalValueType.Any"
+      ]
+     },
+     {
+      "port_category": "Inherited",
+      "inheritance_group": 0,
+      "supported_port_types_for_inheritance": [
+       "FullySupportedSignalValueType.Any"
+      ]
+     }
+    ],
+    "output_port_types": [],
+    "input_port_labels": [
+     null,
+     null
+    ],
+    "output_port_labels": [],
+    "additional_properties": {}
+   }
+  }
+ ],
+ "links": [
+  {
+   "id": "source_0",
+   "sourceId": "source",
+   "sourcePort": 0,
+   "sourceX": 160,
+   "sourceY": 230.0,
+   "targetNodes": {
+    "source_0_to_filter_1": {
+     "targetId": "filter",
+     "port": 1,
+     "x": 400,
+     "y": 160.0
+    },
+    "source_0_to_filter_scope_1": {
+     "targetId": "filter_scope",
+     "port": 1,
+     "x": 640,
+     "y": 160.0
+    }
+   },
+   "segmentNode": {
+    "id": "source_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 230.0,
+    "children": [
+     {
+      "id": "source_0_up0",
+      "orientation": "Vertical",
+      "xOrY": 180,
+      "children": [
+       {
+        "id": "source_0_to_filter_1",
+        "orientation": "Horizontal",
+        "xOrY": 160.0,
+        "children": []
+       },
+       {
+        "id": "source_0_to_filter_scope_1",
+        "orientation": "Horizontal",
+        "xOrY": 160.0,
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "enable_source_0",
+   "sourceId": "enable_source",
+   "sourcePort": 0,
+   "sourceX": 160,
+   "sourceY": 110.0,
+   "targetNodes": {
+    "enable_source_0_to_enable_0": {
+     "targetId": "enable",
+     "port": 0,
+     "x": 240,
+     "y": 110.0
+    }
+   },
+   "segmentNode": {
+    "id": "enable_source_0_to_enable_0",
+    "orientation": "Horizontal",
+    "xOrY": 110.0,
+    "children": []
+   }
+  },
+  {
+   "id": "enable_0",
+   "sourceId": "enable",
+   "sourcePort": 0,
+   "sourceX": 320,
+   "sourceY": 110.0,
+   "targetNodes": {
+    "enable_0_to_filter_0": {
+     "targetId": "filter",
+     "port": 0,
+     "x": 400,
+     "y": 140.0
+    }
+   },
+   "segmentNode": {
+    "id": "enable_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 110.0,
+    "children": [
+     {
+      "id": "enable_0_down0",
+      "orientation": "Vertical",
+      "xOrY": 340,
+      "children": [
+       {
+        "id": "enable_0_to_filter_0",
+        "orientation": "Horizontal",
+        "xOrY": 140.0,
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter_0",
+   "sourceId": "filter",
+   "sourcePort": 0,
+   "sourceX": 540.0,
+   "sourceY": 150.0,
+   "targetNodes": {
+    "filter_0_to_filter_scope_0": {
+     "targetId": "filter_scope",
+     "port": 0,
+     "x": 640,
+     "y": 140.0
+    }
+   },
+   "segmentNode": {
+    "id": "filter_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 150.0,
+    "children": [
+     {
+      "id": "filter_0_up0",
+      "orientation": "Vertical",
+      "xOrY": 560.0,
+      "children": [
+       {
+        "id": "filter_0_to_filter_scope_0",
+        "orientation": "Horizontal",
+        "xOrY": 140.0,
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "subsystems": []
+}

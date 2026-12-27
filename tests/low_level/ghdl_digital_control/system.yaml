@@ -1,0 +1,134 @@
+# An integral controller in VHDL that moves a discrete plant to the reference. The VHDL ports are signed integers of 16 bits
+# y[k + 1] = 0.9 y[k] + 0.1 u[k]
+Blocks:
+  - Id[string]: reference
+    Name[string]: reference
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/TableSource
+    InputPortNumber[int]: 0
+    InputPortTypes[vector<string>]: []
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Times[vector<double>]: [0.0, 1.0, 1.0]
+    Values[vector<double>]: [1000.0, 1000.0, -500.0]
+    TimeDomain[string]: discrete
+    SampleTime[double]: 0.01
+
+  - Id[string]: error
+    Name[string]: error
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Adder
+    InputPortNumber[int]: 2
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Gains[vector<double>]: [1.0, -1.0]
+
+  - Id[string]: controller
+    Name[string]: controller
+    BlockType[string]: GHDL
+    BlockClass[string]: GHDLBlocks/GHDL
+    SimulationExecutable[string]: ./build/integral_controller
+    SimulationArguments[vector<string>]: []
+    VpiLibraryPath[string]: ""
+    ResetActiveLevel[bool]: true
+    ResetCycles[int]: 1
+    TopEntity[string]: integral_controller
+    ClockPort[string]: clk
+    ResetPort[string]: reset
+    SignedInputs[vector<string>]: [error]
+    SignedOutputs[vector<string>]: [control]
+    SampleTime[double]: 0.01
+
+  - Id[string]: plant
+    Name[string]: plant
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/StateSpace
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    A[matrix<double>]: "[[0.9]]"
+    B[matrix<double>]: "[[0.1]]"
+    C[matrix<double>]: "[[1.0]]"
+    D[matrix<double>]: "[[0.0]]"
+    InitialState[vector<double>]: [0.0]
+    TimeDomain[string]: discrete
+    SampleTime[double]: 0.01
+
+  - Id[string]: error_display
+    Name[string]: error_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: control_display
+    Name[string]: control_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: output_display
+    Name[string]: output_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+Links:
+  - Id[string]: reference_0_to_error_0
+    Name[string]: reference_0_to_error_0
+    SourceBlockId[string]: reference
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: error
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: plant_0_to_error_1
+    Name[string]: plant_0_to_error_1
+    SourceBlockId[string]: plant
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: error
+    DestinationPortIdx[int]: 1
+
+  - Id[string]: error_0_to_controller_0
+    Name[string]: error_0_to_controller_0
+    SourceBlockId[string]: error
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: controller
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: controller_0_to_plant_0
+    Name[string]: controller_0_to_plant_0
+    SourceBlockId[string]: controller
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: plant
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: error_0_to_error_display_0
+    Name[string]: error_0_to_error_display_0
+    SourceBlockId[string]: error
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: error_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: controller_0_to_control_display_0
+    Name[string]: controller_0_to_control_display_0
+    SourceBlockId[string]: controller
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: control_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: plant_0_to_output_display_0
+    Name[string]: plant_0_to_output_display_0
+    SourceBlockId[string]: plant
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: output_display
+    DestinationPortIdx[int]: 0

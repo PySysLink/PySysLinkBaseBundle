@@ -50,8 +50,14 @@ set(COMMON_CMAKE_ARGS
     -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
     -DCMAKE_INSTALL_PREFIX=${BUNDLE_INSTALL_PREFIX}
     -DCMAKE_PREFIX_PATH=${BUNDLE_INSTALL_PREFIX}
-    -DBUILD_TESTING=OFF
 )
+
+# The tests of the components, and the ones in the tests folder, that need all of them. Run them with ctest.
+option(BUNDLE_TESTS "Build the tests" OFF)
+if(BUNDLE_TESTS)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    list(APPEND COMMON_CMAKE_ARGS -DPython3_EXECUTABLE=${Python3_EXECUTABLE})
+endif()
 
 # ------------------------------------------------------------
 # Components
@@ -59,13 +65,20 @@ set(COMMON_CMAKE_ARGS
 
 set(BUNDLE_COMPONENTS "")
 
+# The ones without automatic tests
+set(COMPONENTS_WITHOUT_TESTS BlockTypeSupportsBasicCommunication)
+
 # add_component(<name of the submodule> [<components that it needs>...])
 function(add_component NAME)
+    set(COMPONENT_TESTS ${BUNDLE_TESTS})
+    if(NAME IN_LIST COMPONENTS_WITHOUT_TESTS)
+        set(COMPONENT_TESTS OFF)
+    endif()
     ExternalProject_Add(
         ${NAME}
         SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/${NAME}
         DEPENDS ${ARGN}
-        CMAKE_ARGS ${COMMON_CMAKE_ARGS}
+        CMAKE_ARGS ${COMMON_CMAKE_ARGS} -DBUILD_TESTING=${COMPONENT_TESTS}
         # Look for changes in the sources each time that the bundle is built
         BUILD_ALWAYS ON
         # With Ninja, build one component at a time. Each one already uses all the cores.
@@ -93,6 +106,15 @@ add_custom_target(
     ALL
     DEPENDS ${BUNDLE_COMPONENTS}
 )
+
+# ------------------------------------------------------------
+# Tests
+# ------------------------------------------------------------
+
+if(BUNDLE_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
 # ------------------------------------------------------------
 # Install staged files

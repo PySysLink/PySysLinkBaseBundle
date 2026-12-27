@@ -1,0 +1,215 @@
+# A noise with a period of 0.1 s, a moving average of 4 samples, and an accumulator with a period of 0.4 s
+# that gets one of each 4 averages. Its output goes back to a sum with the period of 0.1 s
+Blocks:
+  - Id[string]: noise
+    Name[string]: noise
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/RandomNumber
+    InputPortNumber[int]: 0
+    InputPortTypes[vector<string>]: []
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Distribution[string]: normal
+    Mean[double]: 1.0
+    StandardDeviation[double]: 2.0
+    Seed[int]: 7
+    SampleTime[double]: 0.1
+
+  - Id[string]: delay_1
+    Name[string]: delay_1
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Delay
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Samples[int]: 1
+    InitialValue[double]: 0.0
+
+  - Id[string]: delay_2
+    Name[string]: delay_2
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Delay
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Samples[int]: 2
+    InitialValue[double]: 0.0
+
+  - Id[string]: delay_3
+    Name[string]: delay_3
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Delay
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Samples[int]: 3
+    InitialValue[double]: 0.0
+
+  - Id[string]: average
+    Name[string]: average
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Adder
+    InputPortNumber[int]: 4
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double, FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Gains[vector<double>]: [0.25, 0.25, 0.25, 0.25]
+
+  - Id[string]: slow_total
+    Name[string]: slow_total
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Accumulator
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    InitialValue[double]: 0.0
+    SampleTime[double]: 0.4
+
+  - Id[string]: mix
+    Name[string]: mix
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Adder
+    InputPortNumber[int]: 2
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Gains[vector<double>]: [1.0, 0.5]
+
+  - Id[string]: noise_display
+    Name[string]: noise_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: average_display
+    Name[string]: average_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: slow_total_display
+    Name[string]: slow_total_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: mix_display
+    Name[string]: mix_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+Links:
+  - Id[string]: noise_0_to_average_0
+    Name[string]: noise_0_to_average_0
+    SourceBlockId[string]: noise
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: average
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: noise_0_to_delay_1_0
+    Name[string]: noise_0_to_delay_1_0
+    SourceBlockId[string]: noise
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: delay_1
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: noise_0_to_delay_2_0
+    Name[string]: noise_0_to_delay_2_0
+    SourceBlockId[string]: noise
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: delay_2
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: noise_0_to_delay_3_0
+    Name[string]: noise_0_to_delay_3_0
+    SourceBlockId[string]: noise
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: delay_3
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: delay_1_0_to_average_1
+    Name[string]: delay_1_0_to_average_1
+    SourceBlockId[string]: delay_1
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: average
+    DestinationPortIdx[int]: 1
+
+  - Id[string]: delay_2_0_to_average_2
+    Name[string]: delay_2_0_to_average_2
+    SourceBlockId[string]: delay_2
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: average
+    DestinationPortIdx[int]: 2
+
+  - Id[string]: delay_3_0_to_average_3
+    Name[string]: delay_3_0_to_average_3
+    SourceBlockId[string]: delay_3
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: average
+    DestinationPortIdx[int]: 3
+
+  - Id[string]: average_0_to_slow_total_0
+    Name[string]: average_0_to_slow_total_0
+    SourceBlockId[string]: average
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: slow_total
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: average_0_to_mix_0
+    Name[string]: average_0_to_mix_0
+    SourceBlockId[string]: average
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: mix
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: slow_total_0_to_mix_1
+    Name[string]: slow_total_0_to_mix_1
+    SourceBlockId[string]: slow_total
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: mix
+    DestinationPortIdx[int]: 1
+
+  - Id[string]: noise_0_to_noise_display_0
+    Name[string]: noise_0_to_noise_display_0
+    SourceBlockId[string]: noise
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: noise_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: average_0_to_average_display_0
+    Name[string]: average_0_to_average_display_0
+    SourceBlockId[string]: average
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: average_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: slow_total_0_to_slow_total_display_0
+    Name[string]: slow_total_0_to_slow_total_display_0
+    SourceBlockId[string]: slow_total
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: slow_total_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: mix_0_to_mix_display_0
+    Name[string]: mix_0_to_mix_display_0
+    SourceBlockId[string]: mix
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: mix_display
+    DestinationPortIdx[int]: 0

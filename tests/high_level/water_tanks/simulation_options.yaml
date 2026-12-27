@@ -1,0 +1,17 @@
+StartTime: 0
+StopTime: 25
+RunInNaturalTime: false
+NaturalTimeSpeedMultiplier: 1
+SolversConfiguration:
+  default:
+    Type[string]: odeint
+    ControlledSolver[string]: runge_kutta_dopri5
+    AbsoluteTolerance[double]: 1.0e-09
+    RelativeTolerance[double]: 1.0e-09
+BlockIdsInputOrOutputAndIndexesToLog: []
+PluginDirs:
+  - /usr/local/lib/pysyslink_plugins/block_type_supports
+PluginConfiguration:
+  BasicCppSupport/libraryPluginPath[string]: /usr/local/lib/pysyslink_plugins
+SaveToJson: true
+OutputJsonFile: ./simulation_output.json

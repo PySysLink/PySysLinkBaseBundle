@@ -1,0 +1,737 @@
+{
+ "version": 1,
+ "simulation_configuration": "simulation_options.yaml",
+ "initialization_python_script_path": "init_script.py",
+ "toolkit_configuration_path": "toolkit_config.yaml",
+ "blocks": [
+  {
+   "id": "ball",
+   "blockLibrary": "fmu_library",
+   "blockType": "FMU",
+   "label": "ball",
+   "x": 100,
+   "y": 100,
+   "rotation": 0,
+   "inputPorts": 0,
+   "outputPorts": 2,
+   "inputPortTypes": [],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    },
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "FMUPath": {
+     "type": "file",
+     "value": "BouncingBall.fmu",
+     "metadata": {
+      "filters": {
+       "FMU files": [
+        "fmu"
+       ],
+       "All files": [
+        "*"
+       ]
+      }
+     }
+    },
+    "InterfaceType": {
+     "type": "enum",
+     "value": "ModelExchange",
+     "metadata": {
+      "options": [
+       "Automatic",
+       "CoSimulation",
+       "ModelExchange"
+      ]
+     }
+    },
+    "FMUInputVariables": {
+     "type": "string[]",
+     "value": []
+    },
+    "FMUOutputVariables": {
+     "type": "string[]",
+     "value": [
+      "h",
+      "v"
+     ]
+    },
+    "SampleTime": {
+     "type": "double",
+     "value": -1
+    },
+    "FMUParameter_e": {
+     "type": "double",
+     "value": "restitution"
+    },
+    "FMUParameter_g": {
+     "type": "double",
+     "value": "-gravity"
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "FMU",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 0,
+    "output_ports": 2,
+    "input_port_types": [],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     },
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [],
+    "output_port_labels": [
+     null,
+     null
+    ],
+    "additional_properties": {
+     "FMUParameter_g": {
+      "name": "FMUParameter_g",
+      "defaultValue": -9.81,
+      "type": "float",
+      "metadata": {
+       "description": "Gravity acting on the ball",
+       "unit": "m/s2",
+       "fmuVariable": "g"
+      }
+     },
+     "FMUParameter_e": {
+      "name": "FMUParameter_e",
+      "defaultValue": 0.7,
+      "type": "float",
+      "metadata": {
+       "description": "Coefficient of restitution",
+       "unit": "",
+       "fmuVariable": "e"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "energy",
+   "blockLibrary": "python_plugin",
+   "blockType": "PythonBlockEmbedded",
+   "label": "energy",
+   "x": 340,
+   "y": 220,
+   "rotation": 0,
+   "inputPorts": 3,
+   "outputPorts": 1,
+   "inputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    },
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 1,
+     "signal_value_type": "double"
+    },
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 2,
+     "signal_value_type": "double"
+    }
+   ],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 3,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "Code": {
+     "type": "code",
+     "value": "def compute_outputs(sample_time, current_time, is_minor_step, height, speed, gravity):\n    return gravity * height + speed**2 / 2\n",
+     "metadata": {
+      "language": "python"
+     }
+    },
+    "EntryPoint": {
+     "type": "string",
+     "value": "compute_outputs",
+     "metadata": {
+      "description": "Name of the function or class to run"
+     }
+    },
+    "InputPortTypes": {
+     "type": "enum[]",
+     "value": [
+      "double",
+      "double",
+      "double"
+     ],
+     "metadata": {
+      "description": "Type of each input port",
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "OutputPortTypes": {
+     "type": "enum[]",
+     "value": [
+      "double"
+     ],
+     "metadata": {
+      "description": "Type of each output port",
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "SampleTime": {
+     "type": "double",
+     "value": -1,
+     "metadata": {
+      "description": "Discrete sample time, or -1 to inherit it"
+     }
+    },
+    "Parameters": {
+     "type": "dict",
+     "value": "{}",
+     "metadata": {
+      "description": "Dictionary given to the class, for example {\"gain\": K}. Can use model parameters"
+     }
+    },
+    "PythonVersion": {
+     "type": "enum",
+     "value": "default",
+     "metadata": {
+      "description": "All Python blocks of a simulation must use the same version",
+      "options": [
+       "default",
+       "3.11",
+       "3.12",
+       "3.13",
+       "3.14"
+      ]
+     }
+    },
+    "PythonEnvironment": {
+     "type": "directory",
+     "value": "",
+     "metadata": {
+      "description": "Virtual environment folder (optional)"
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "PythonBlockEmbedded",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 3,
+    "output_ports": 1,
+    "input_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     },
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 1,
+      "signal_value_type": "double"
+     },
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 2,
+      "signal_value_type": "double"
+     }
+    ],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 3,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [
+     null,
+     null,
+     null
+    ],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "gravity",
+   "blockLibrary": "core_BasicBlocks",
+   "blockType": "Constant",
+   "label": "gravity",
+   "x": 100,
+   "y": 300,
+   "rotation": 0,
+   "inputPorts": 0,
+   "outputPorts": 1,
+   "inputPortTypes": [],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "DataTypeCategory": {
+     "type": "enum",
+     "value": "FullySupportedSignalValue",
+     "metadata": {
+      "options": [
+       "Inherited",
+       "FullySupportedSignalValue"
+      ]
+     }
+    },
+    "DataType": {
+     "type": "enum",
+     "value": "double",
+     "metadata": {
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "Value": {
+     "type": "DataType",
+     "value": "gravity"
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "1.62",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 80,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 0,
+    "output_ports": 1,
+    "input_port_types": [],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "ball_scope",
+   "blockLibrary": "scope_library",
+   "blockType": "scope",
+   "label": "ball_scope",
+   "x": 340,
+   "y": 100,
+   "rotation": 0,
+   "inputPorts": 2,
+   "outputPorts": 0,
+   "inputPortTypes": [
+    {
+     "port_category": "Inherited",
+     "inheritance_group": 0,
+     "supported_port_types_for_inheritance": [
+      "FullySupportedSignalValueType.Any"
+     ]
+    },
+    {
+     "port_category": "Inherited",
+     "inheritance_group": 0,
+     "supported_port_types_for_inheritance": [
+      "FullySupportedSignalValueType.Any"
+     ]
+    }
+   ],
+   "outputPortTypes": [],
+   "properties": {
+    "InputPortNumber": {
+     "type": "int",
+     "value": 2
+    },
+    "PlotFormat": {
+     "type": "enum",
+     "value": "interactive",
+     "metadata": {
+      "label": "Plot format",
+      "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+      "options": [
+       "interactive",
+       "static"
+      ]
+     }
+    },
+    "CustomPlot": {
+     "type": "bool",
+     "value": false,
+     "metadata": {
+      "label": "Custom plot",
+      "description": "Draw the plot with a matplotlib script"
+     }
+    },
+    "PlotScript": {
+     "type": "code",
+     "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+     "metadata": {
+      "label": "Plot script",
+      "language": "python",
+      "visibleWhen": {
+       "CustomPlot": true
+      }
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "scope",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 2,
+    "output_ports": 0,
+    "input_port_types": [
+     {
+      "port_category": "Inherited",
+      "inheritance_group": 0,
+      "supported_port_types_for_inheritance": [
+       "FullySupportedSignalValueType.Any"
+      ]
+     },
+     {
+      "port_category": "Inherited",
+      "inheritance_group": 0,
+      "supported_port_types_for_inheritance": [
+       "FullySupportedSignalValueType.Any"
+      ]
+     }
+    ],
+    "output_port_types": [],
+    "input_port_labels": [
+     null,
+     null
+    ],
+    "output_port_labels": [],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "energy_scope",
+   "blockLibrary": "scope_library",
+   "blockType": "scope",
+   "label": "energy_scope",
+   "x": 560,
+   "y": 220,
+   "rotation": 0,
+   "inputPorts": 1,
+   "outputPorts": 0,
+   "inputPortTypes": [
+    {
+     "port_category": "Inherited",
+     "inheritance_group": 0,
+     "supported_port_types_for_inheritance": [
+      "FullySupportedSignalValueType.Any"
+     ]
+    }
+   ],
+   "outputPortTypes": [],
+   "properties": {
+    "InputPortNumber": {
+     "type": "int",
+     "value": 1
+    },
+    "PlotFormat": {
+     "type": "enum",
+     "value": "interactive",
+     "metadata": {
+      "label": "Plot format",
+      "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+      "options": [
+       "interactive",
+       "static"
+      ]
+     }
+    },
+    "CustomPlot": {
+     "type": "bool",
+     "value": false,
+     "metadata": {
+      "label": "Custom plot",
+      "description": "Draw the plot with a matplotlib script"
+     }
+    },
+    "PlotScript": {
+     "type": "code",
+     "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+     "metadata": {
+      "label": "Plot script",
+      "language": "python",
+      "visibleWhen": {
+       "CustomPlot": true
+      }
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "scope",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 1,
+    "output_ports": 0,
+    "input_port_types": [
+     {
+      "port_category": "Inherited",
+      "inheritance_group": 0,
+      "supported_port_types_for_inheritance": [
+       "FullySupportedSignalValueType.Any"
+      ]
+     }
+    ],
+    "output_port_types": [],
+    "input_port_labels": [
+     null
+    ],
+    "output_port_labels": [],
+    "additional_properties": {}
+   }
+  }
+ ],
+ "links": [
+  {
+   "id": "ball_0",
+   "sourceId": "ball",
+   "sourcePort": 0,
+   "sourceX": 240.0,
+   "sourceY": 120.0,
+   "targetNodes": {
+    "ball_0_to_ball_scope_0": {
+     "targetId": "ball_scope",
+     "port": 0,
+     "x": 340,
+     "y": 120.0
+    },
+    "ball_0_to_energy_0": {
+     "targetId": "energy",
+     "port": 0,
+     "x": 340,
+     "y": 230.0
+    }
+   },
+   "segmentNode": {
+    "id": "ball_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 120.0,
+    "children": [
+     {
+      "id": "ball_0_down0",
+      "orientation": "Vertical",
+      "xOrY": 260.0,
+      "children": [
+       {
+        "id": "ball_0_to_energy_0",
+        "orientation": "Horizontal",
+        "xOrY": 230.0,
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "ball_0_to_ball_scope_0",
+      "orientation": "Horizontal",
+      "xOrY": 120.0,
+      "children": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "ball_1",
+   "sourceId": "ball",
+   "sourcePort": 1,
+   "sourceX": 240.0,
+   "sourceY": 140.0,
+   "targetNodes": {
+    "ball_1_to_ball_scope_1": {
+     "targetId": "ball_scope",
+     "port": 1,
+     "x": 340,
+     "y": 140.0
+    },
+    "ball_1_to_energy_1": {
+     "targetId": "energy",
+     "port": 1,
+     "x": 340,
+     "y": 250.0
+    }
+   },
+   "segmentNode": {
+    "id": "ball_1_start",
+    "orientation": "Horizontal",
+    "xOrY": 140.0,
+    "children": [
+     {
+      "id": "ball_1_down0",
+      "orientation": "Vertical",
+      "xOrY": 260.0,
+      "children": [
+       {
+        "id": "ball_1_to_energy_1",
+        "orientation": "Horizontal",
+        "xOrY": 250.0,
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "ball_1_to_ball_scope_1",
+      "orientation": "Horizontal",
+      "xOrY": 140.0,
+      "children": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "gravity_0",
+   "sourceId": "gravity",
+   "sourcePort": 0,
+   "sourceX": 180,
+   "sourceY": 330.0,
+   "targetNodes": {
+    "gravity_0_to_energy_2": {
+     "targetId": "energy",
+     "port": 2,
+     "x": 340,
+     "y": 270.0
+    }
+   },
+   "segmentNode": {
+    "id": "gravity_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 330.0,
+    "children": [
+     {
+      "id": "gravity_0_up0",
+      "orientation": "Vertical",
+      "xOrY": 200,
+      "children": [
+       {
+        "id": "gravity_0_to_energy_2",
+        "orientation": "Horizontal",
+        "xOrY": 270.0,
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "energy_0",
+   "sourceId": "energy",
+   "sourcePort": 0,
+   "sourceX": 480.0,
+   "sourceY": 250.0,
+   "targetNodes": {
+    "energy_0_to_energy_scope_0": {
+     "targetId": "energy_scope",
+     "port": 0,
+     "x": 560,
+     "y": 250.0
+    }
+   },
+   "segmentNode": {
+    "id": "energy_0_to_energy_scope_0",
+    "orientation": "Horizontal",
+    "xOrY": 250.0,
+    "children": []
+   }
+  }
+ ],
+ "subsystems": []
+}

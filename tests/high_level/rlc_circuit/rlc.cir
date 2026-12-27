@@ -1,0 +1,7 @@
+Series RLC circuit with a resonance of 1000 rad/s
+Vsource in 0 dc 0 external
+R1 in middle 5
+L1 middle out 10m
+C1 out 0 100u
+.tran 5u 35m 0 5u
+.end

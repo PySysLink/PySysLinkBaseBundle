@@ -1,0 +1,1285 @@
+{
+ "version": 1,
+ "simulation_configuration": "simulation_options.yaml",
+ "initialization_python_script_path": "init_script.py",
+ "toolkit_configuration_path": "toolkit_config.yaml",
+ "blocks": [
+  {
+   "id": "reference",
+   "blockLibrary": "composed_blocks",
+   "blockType": "Step",
+   "label": "reference",
+   "x": 60,
+   "y": 100,
+   "rotation": 0,
+   "inputPorts": 0,
+   "outputPorts": 1,
+   "inputPortTypes": [],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "TimeDomain": {
+     "type": "enum",
+     "value": "discrete",
+     "metadata": {
+      "options": [
+       "continuous",
+       "discrete"
+      ]
+     }
+    },
+    "ContinuousSampleTimeGroup": {
+     "type": "int",
+     "value": 1,
+     "metadata": {
+      "visibleWhen": {
+       "TimeDomain": "continuous"
+      }
+     }
+    },
+    "SampleTime": {
+     "type": "double",
+     "value": "sample_time",
+     "metadata": {
+      "visibleWhen": {
+       "TimeDomain": "discrete"
+      }
+     }
+    },
+    "StepTime": {
+     "type": "double",
+     "value": 1
+    },
+    "InitialValue": {
+     "type": "double",
+     "value": 0
+    },
+    "FinalValue": {
+     "type": "double",
+     "value": 2
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "Step",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 80,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 0,
+    "output_ports": 1,
+    "input_port_types": [],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "sampler",
+   "blockLibrary": "core_BasicBlocks",
+   "blockType": "ContinuousToDiscrete",
+   "label": "sampler",
+   "x": 60,
+   "y": 240,
+   "rotation": 0,
+   "inputPorts": 1,
+   "outputPorts": 1,
+   "inputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "DataTypeCategory": {
+     "type": "enum",
+     "value": "FullySupportedSignalValue",
+     "metadata": {
+      "options": [
+       "Inherited",
+       "FullySupportedSignalValue"
+      ]
+     }
+    },
+    "DataType": {
+     "type": "enum",
+     "value": "double",
+     "metadata": {
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "ContinuousSampleTimeGroup": {
+     "type": "int",
+     "value": 1
+    },
+    "DiscreteSampleTime": {
+     "type": "double",
+     "value": "sample_time"
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "ContinuousToDiscrete",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 1,
+    "output_ports": 1,
+    "input_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [
+     null
+    ],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "controller",
+   "blockLibrary": "python_plugin",
+   "blockType": "PythonBlockEmbedded",
+   "label": "controller",
+   "x": 280,
+   "y": 140,
+   "rotation": 0,
+   "inputPorts": 2,
+   "outputPorts": 1,
+   "inputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    },
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 1,
+     "signal_value_type": "double"
+    }
+   ],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 2,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "Code": {
+     "type": "code",
+     "value": "class Controller:\n    \"\"\"A PI controller, that keeps the integral of the error between the samples\"\"\"\n\n    def __init__(self, parameters):\n        self.kp = parameters[\"kp\"]\n        self.ki = parameters[\"ki\"]\n        self.integral = 0.0\n\n    def compute_outputs(self, sample_time, current_time, is_minor_step, reference, measurement):\n        error = reference - measurement\n        self.integral += sample_time * error\n        return self.kp * error + self.ki * self.integral\n",
+     "metadata": {
+      "language": "python"
+     }
+    },
+    "EntryPoint": {
+     "type": "string",
+     "value": "Controller",
+     "metadata": {
+      "description": "Name of the function or class to run"
+     }
+    },
+    "InputPortTypes": {
+     "type": "enum[]",
+     "value": [
+      "double",
+      "double"
+     ],
+     "metadata": {
+      "description": "Type of each input port",
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "OutputPortTypes": {
+     "type": "enum[]",
+     "value": [
+      "double"
+     ],
+     "metadata": {
+      "description": "Type of each output port",
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "SampleTime": {
+     "type": "double",
+     "value": "sample_time",
+     "metadata": {
+      "description": "Discrete sample time, or -1 to inherit it"
+     }
+    },
+    "Parameters": {
+     "type": "dict",
+     "value": "{\"kp\": Kp, \"ki\": Ki}",
+     "metadata": {
+      "description": "Dictionary given to the class, for example {\"gain\": K}. Can use model parameters"
+     }
+    },
+    "PythonVersion": {
+     "type": "enum",
+     "value": "default",
+     "metadata": {
+      "description": "All Python blocks of a simulation must use the same version",
+      "options": [
+       "default",
+       "3.11",
+       "3.12",
+       "3.13",
+       "3.14"
+      ]
+     }
+    },
+    "PythonEnvironment": {
+     "type": "directory",
+     "value": "",
+     "metadata": {
+      "description": "Virtual environment folder (optional)"
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "PythonBlockEmbedded",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 2,
+    "output_ports": 1,
+    "input_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     },
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 1,
+      "signal_value_type": "double"
+     }
+    ],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 2,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [
+     null,
+     null
+    ],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "hold",
+   "blockLibrary": "core_BasicBlocks",
+   "blockType": "DiscreteToContinuous",
+   "label": "hold",
+   "x": 480,
+   "y": 140,
+   "rotation": 0,
+   "inputPorts": 1,
+   "outputPorts": 1,
+   "inputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "DataTypeCategory": {
+     "type": "enum",
+     "value": "FullySupportedSignalValue",
+     "metadata": {
+      "options": [
+       "Inherited",
+       "FullySupportedSignalValue"
+      ]
+     }
+    },
+    "DataType": {
+     "type": "enum",
+     "value": "double",
+     "metadata": {
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "Hold": {
+     "type": "enum",
+     "value": "zero order",
+     "metadata": {
+      "options": [
+       "zero order",
+       "first order"
+      ]
+     }
+    },
+    "DiscreteSampleTime": {
+     "type": "double",
+     "value": "sample_time"
+    },
+    "ContinuousSampleTimeGroup": {
+     "type": "int",
+     "value": 1
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "DiscreteToContinuous",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 1,
+    "output_ports": 1,
+    "input_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [
+     null
+    ],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "speed_balance",
+   "blockLibrary": "core_BasicBlocks",
+   "blockType": "Adder",
+   "label": "speed_balance",
+   "x": 680,
+   "y": 140,
+   "rotation": 0,
+   "inputPorts": 2,
+   "outputPorts": 1,
+   "inputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    },
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "DataTypeCategory": {
+     "type": "enum",
+     "value": "FullySupportedSignalValue",
+     "metadata": {
+      "options": [
+       "Inherited",
+       "FullySupportedSignalValue"
+      ]
+     }
+    },
+    "DataType": {
+     "type": "enum",
+     "value": "double",
+     "metadata": {
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "Gains": {
+     "type": "DataType[]",
+     "value": [
+      1,
+      "-drag"
+     ]
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "circle",
+    "icon": "",
+    "text": "$\\sum$",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 60,
+    "default_height": 60,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 2,
+    "output_ports": 1,
+    "input_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     },
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [
+     "A",
+     "B"
+    ],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "speed",
+   "blockLibrary": "core_BasicBlocks",
+   "blockType": "Integrator",
+   "label": "speed",
+   "x": 800,
+   "y": 140,
+   "rotation": 0,
+   "inputPorts": 1,
+   "outputPorts": 1,
+   "inputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "DataType": {
+     "type": "enum",
+     "value": "double",
+     "metadata": {
+      "options": [
+       "double",
+       "matrix<double>"
+      ]
+     }
+    },
+    "InitialValue": {
+     "type": "DataType",
+     "value": 0,
+     "metadata": {
+      "description": "With matrix<double>, it must have the size of the input"
+     }
+    },
+    "LimitOutput": {
+     "type": "bool",
+     "value": false
+    },
+    "UpperLimit": {
+     "type": "double",
+     "value": 1,
+     "metadata": {
+      "visibleWhen": {
+       "LimitOutput": true
+      }
+     }
+    },
+    "LowerLimit": {
+     "type": "double",
+     "value": -1,
+     "metadata": {
+      "visibleWhen": {
+       "LimitOutput": true
+      }
+     }
+    },
+    "ContinuousSampleTimeGroup": {
+     "type": "int",
+     "value": 1
+    },
+    "ZeroCrossingDetection": {
+     "type": "bool",
+     "value": true,
+     "metadata": {
+      "description": "Make the solver step exactly when the integrator value crosses zero, or reaches or leaves its limits"
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "$\\int \\mathrm{d}t$",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 60,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 1,
+    "output_ports": 1,
+    "input_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [
+     null
+    ],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "drag",
+   "blockLibrary": "shared_library_plugin",
+   "blockType": "CppBlockEmbedded",
+   "label": "drag",
+   "x": 920,
+   "y": 260,
+   "rotation": 0,
+   "inputPorts": 1,
+   "outputPorts": 1,
+   "inputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 0,
+     "signal_value_type": "double"
+    }
+   ],
+   "outputPortTypes": [
+    {
+     "port_category": "FullySupportedSignalValue",
+     "inheritance_group": 1,
+     "signal_value_type": "double"
+    }
+   ],
+   "properties": {
+    "Code": {
+     "type": "code",
+     "value": "#include <cmath>\n#include <memory>\n#include <tuple>\n\nstd::tuple<double> computeOutputs(\n    std::shared_ptr<PySysLinkBase::SampleTime> sampleTime,\n    double currentTime,\n    bool isMinorStep,\n    double speed)\n{\n    return {speed * std::abs(speed)};\n}\n",
+     "metadata": {
+      "language": "cpp"
+     }
+    },
+    "ComputeFunctionName": {
+     "type": "string",
+     "value": "computeBlock"
+    },
+    "InputPortTypes": {
+     "type": "enum[]",
+     "value": [
+      "double"
+     ],
+     "metadata": {
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "OutputPortTypes": {
+     "type": "enum[]",
+     "value": [
+      "double"
+     ],
+     "metadata": {
+      "options": [
+       "int",
+       "double",
+       "bool",
+       "complex_double",
+       "string",
+       "matrix<int>",
+       "matrix<double>",
+       "matrix<bool>",
+       "matrix<complex_double>"
+      ]
+     }
+    },
+    "SampleTime": {
+     "type": "double",
+     "value": -1
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "CppBlockEmbedded",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 1,
+    "output_ports": 1,
+    "input_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 0,
+      "signal_value_type": "double"
+     }
+    ],
+    "output_port_types": [
+     {
+      "port_category": "FullySupportedSignalValue",
+      "inheritance_group": 1,
+      "signal_value_type": "double"
+     }
+    ],
+    "input_port_labels": [
+     null
+    ],
+    "output_port_labels": [
+     null
+    ],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "speed_scope",
+   "blockLibrary": "scope_library",
+   "blockType": "scope",
+   "label": "speed_scope",
+   "x": 1040,
+   "y": 140,
+   "rotation": 0,
+   "inputPorts": 1,
+   "outputPorts": 0,
+   "inputPortTypes": [
+    {
+     "port_category": "Inherited",
+     "inheritance_group": 0,
+     "supported_port_types_for_inheritance": [
+      "FullySupportedSignalValueType.Any"
+     ]
+    }
+   ],
+   "outputPortTypes": [],
+   "properties": {
+    "InputPortNumber": {
+     "type": "int",
+     "value": 1
+    },
+    "PlotFormat": {
+     "type": "enum",
+     "value": "interactive",
+     "metadata": {
+      "label": "Plot format",
+      "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+      "options": [
+       "interactive",
+       "static"
+      ]
+     }
+    },
+    "CustomPlot": {
+     "type": "bool",
+     "value": false,
+     "metadata": {
+      "label": "Custom plot",
+      "description": "Draw the plot with a matplotlib script"
+     }
+    },
+    "PlotScript": {
+     "type": "code",
+     "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+     "metadata": {
+      "label": "Plot script",
+      "language": "python",
+      "visibleWhen": {
+       "CustomPlot": true
+      }
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "scope",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 1,
+    "output_ports": 0,
+    "input_port_types": [
+     {
+      "port_category": "Inherited",
+      "inheritance_group": 0,
+      "supported_port_types_for_inheritance": [
+       "FullySupportedSignalValueType.Any"
+      ]
+     }
+    ],
+    "output_port_types": [],
+    "input_port_labels": [
+     null
+    ],
+    "output_port_labels": [],
+    "additional_properties": {}
+   }
+  },
+  {
+   "id": "control_scope",
+   "blockLibrary": "scope_library",
+   "blockType": "scope",
+   "label": "control_scope",
+   "x": 680,
+   "y": 40,
+   "rotation": 0,
+   "inputPorts": 1,
+   "outputPorts": 0,
+   "inputPortTypes": [
+    {
+     "port_category": "Inherited",
+     "inheritance_group": 0,
+     "supported_port_types_for_inheritance": [
+      "FullySupportedSignalValueType.Any"
+     ]
+    }
+   ],
+   "outputPortTypes": [],
+   "properties": {
+    "InputPortNumber": {
+     "type": "int",
+     "value": 1
+    },
+    "PlotFormat": {
+     "type": "enum",
+     "value": "interactive",
+     "metadata": {
+      "label": "Plot format",
+      "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+      "options": [
+       "interactive",
+       "static"
+      ]
+     }
+    },
+    "CustomPlot": {
+     "type": "bool",
+     "value": false,
+     "metadata": {
+      "label": "Custom plot",
+      "description": "Draw the plot with a matplotlib script"
+     }
+    },
+    "PlotScript": {
+     "type": "code",
+     "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+     "metadata": {
+      "label": "Plot script",
+      "language": "python",
+      "visibleWhen": {
+       "CustomPlot": true
+      }
+     }
+    }
+   },
+   "blockRenderInformation": {
+    "shape": "square",
+    "icon": "",
+    "text": "scope",
+    "show_image_and_text": false,
+    "figure": null,
+    "default_width": 140.0,
+    "default_height": 60.0,
+    "min_width": 60.0,
+    "min_height": 20.0,
+    "max_width": 360.0,
+    "max_height": 160.0,
+    "input_ports": 1,
+    "output_ports": 0,
+    "input_port_types": [
+     {
+      "port_category": "Inherited",
+      "inheritance_group": 0,
+      "supported_port_types_for_inheritance": [
+       "FullySupportedSignalValueType.Any"
+      ]
+     }
+    ],
+    "output_port_types": [],
+    "input_port_labels": [
+     null
+    ],
+    "output_port_labels": [],
+    "additional_properties": {}
+   }
+  }
+ ],
+ "links": [
+  {
+   "id": "reference_0",
+   "sourceId": "reference",
+   "sourcePort": 0,
+   "sourceX": 140,
+   "sourceY": 130.0,
+   "targetNodes": {
+    "reference_0_to_controller_0": {
+     "targetId": "controller",
+     "port": 0,
+     "x": 280,
+     "y": 160.0
+    }
+   },
+   "segmentNode": {
+    "id": "reference_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 130.0,
+    "children": [
+     {
+      "id": "reference_0_down0",
+      "orientation": "Vertical",
+      "xOrY": 160,
+      "children": [
+       {
+        "id": "reference_0_to_controller_0",
+        "orientation": "Horizontal",
+        "xOrY": 160.0,
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sampler_0",
+   "sourceId": "sampler",
+   "sourcePort": 0,
+   "sourceX": 200.0,
+   "sourceY": 270.0,
+   "targetNodes": {
+    "sampler_0_to_controller_1": {
+     "targetId": "controller",
+     "port": 1,
+     "x": 280,
+     "y": 180.0
+    }
+   },
+   "segmentNode": {
+    "id": "sampler_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 270.0,
+    "children": [
+     {
+      "id": "sampler_0_up0",
+      "orientation": "Vertical",
+      "xOrY": 220.0,
+      "children": [
+       {
+        "id": "sampler_0_to_controller_1",
+        "orientation": "Horizontal",
+        "xOrY": 180.0,
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "controller_0",
+   "sourceId": "controller",
+   "sourcePort": 0,
+   "sourceX": 420.0,
+   "sourceY": 170.0,
+   "targetNodes": {
+    "controller_0_to_hold_0": {
+     "targetId": "hold",
+     "port": 0,
+     "x": 480,
+     "y": 170.0
+    },
+    "controller_0_to_control_scope_0": {
+     "targetId": "control_scope",
+     "port": 0,
+     "x": 680,
+     "y": 70.0
+    }
+   },
+   "segmentNode": {
+    "id": "controller_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 170.0,
+    "children": [
+     {
+      "id": "controller_0_up0",
+      "orientation": "Vertical",
+      "xOrY": 440.0,
+      "children": [
+       {
+        "id": "controller_0_to_control_scope_0",
+        "orientation": "Horizontal",
+        "xOrY": 70.0,
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "controller_0_to_hold_0",
+      "orientation": "Horizontal",
+      "xOrY": 170.0,
+      "children": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "hold_0",
+   "sourceId": "hold",
+   "sourcePort": 0,
+   "sourceX": 620.0,
+   "sourceY": 170.0,
+   "targetNodes": {
+    "hold_0_to_speed_balance_0": {
+     "targetId": "speed_balance",
+     "port": 0,
+     "x": 680,
+     "y": 160.0
+    }
+   },
+   "segmentNode": {
+    "id": "hold_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 170.0,
+    "children": [
+     {
+      "id": "hold_0_up0",
+      "orientation": "Vertical",
+      "xOrY": 640.0,
+      "children": [
+       {
+        "id": "hold_0_to_speed_balance_0",
+        "orientation": "Horizontal",
+        "xOrY": 160.0,
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "speed_balance_0",
+   "sourceId": "speed_balance",
+   "sourcePort": 0,
+   "sourceX": 740,
+   "sourceY": 170.0,
+   "targetNodes": {
+    "speed_balance_0_to_speed_0": {
+     "targetId": "speed",
+     "port": 0,
+     "x": 800,
+     "y": 170.0
+    }
+   },
+   "segmentNode": {
+    "id": "speed_balance_0_to_speed_0",
+    "orientation": "Horizontal",
+    "xOrY": 170.0,
+    "children": []
+   }
+  },
+  {
+   "id": "speed_0",
+   "sourceId": "speed",
+   "sourcePort": 0,
+   "sourceX": 860,
+   "sourceY": 170.0,
+   "targetNodes": {
+    "speed_0_to_speed_scope_0": {
+     "targetId": "speed_scope",
+     "port": 0,
+     "x": 1040,
+     "y": 170.0
+    },
+    "speed_0_to_sampler_0": {
+     "targetId": "sampler",
+     "port": 0,
+     "x": 60,
+     "y": 270.0
+    },
+    "speed_0_to_drag_0": {
+     "targetId": "drag",
+     "port": 0,
+     "x": 920,
+     "y": 290.0
+    }
+   },
+   "segmentNode": {
+    "id": "speed_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 170.0,
+    "children": [
+     {
+      "id": "speed_0_down0",
+      "orientation": "Vertical",
+      "xOrY": 880,
+      "children": [
+       {
+        "id": "speed_0_to_drag_0",
+        "orientation": "Horizontal",
+        "xOrY": 290.0,
+        "children": []
+       },
+       {
+        "id": "speed_0_down1",
+        "orientation": "Vertical",
+        "xOrY": 880,
+        "children": [
+         {
+          "id": "speed_0_back360_0",
+          "orientation": "Horizontal",
+          "xOrY": 360.0,
+          "children": [
+           {
+            "id": "speed_0_to_sampler_0_up",
+            "orientation": "Vertical",
+            "xOrY": 40,
+            "children": [
+             {
+              "id": "speed_0_to_sampler_0",
+              "orientation": "Horizontal",
+              "xOrY": 270.0,
+              "children": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "speed_0_to_speed_scope_0",
+      "orientation": "Horizontal",
+      "xOrY": 170.0,
+      "children": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "drag_0",
+   "sourceId": "drag",
+   "sourcePort": 0,
+   "sourceX": 1060.0,
+   "sourceY": 290.0,
+   "targetNodes": {
+    "drag_0_to_speed_balance_1": {
+     "targetId": "speed_balance",
+     "port": 1,
+     "x": 680,
+     "y": 180.0
+    }
+   },
+   "segmentNode": {
+    "id": "drag_0_start",
+    "orientation": "Horizontal",
+    "xOrY": 290.0,
+    "children": [
+     {
+      "id": "drag_0_down0",
+      "orientation": "Vertical",
+      "xOrY": 1080.0,
+      "children": [
+       {
+        "id": "drag_0_back380_0",
+        "orientation": "Horizontal",
+        "xOrY": 380.0,
+        "children": [
+         {
+          "id": "drag_0_to_speed_balance_1_up",
+          "orientation": "Vertical",
+          "xOrY": 660,
+          "children": [
+           {
+            "id": "drag_0_to_speed_balance_1",
+            "orientation": "Horizontal",
+            "xOrY": 180.0,
+            "children": []
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "subsystems": []
+}

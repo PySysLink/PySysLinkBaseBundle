@@ -1,0 +1,181 @@
+# A heater with hysteresis: on below 19 degrees, off above 21, and an ambient temperature of 10
+# 5 T' = 10 - T + 20 heater. The start time is not 0
+Blocks:
+  - Id[string]: ambient
+    Name[string]: ambient
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Constant
+    InputPortNumber[int]: 0
+    InputPortTypes[vector<string>]: []
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Value[double]: 10.0
+
+  - Id[string]: setpoint
+    Name[string]: setpoint
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Constant
+    InputPortNumber[int]: 0
+    InputPortTypes[vector<string>]: []
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Value[double]: 20.0
+
+  - Id[string]: error
+    Name[string]: error
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Adder
+    InputPortNumber[int]: 2
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Gains[vector<double>]: [1.0, -1.0]
+
+  - Id[string]: heater
+    Name[string]: heater
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Relay
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OnThreshold[double]: 1.0
+    OffThreshold[double]: -1.0
+    OnValue[double]: 1.0
+    OffValue[double]: 0.0
+    InitiallyOn[bool]: false
+
+  - Id[string]: heat_balance
+    Name[string]: heat_balance
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Adder
+    InputPortNumber[int]: 3
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Gains[vector<double>]: [0.2, -0.2, 4.0]
+
+  - Id[string]: temperature
+    Name[string]: temperature
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Integrator
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    InitialValue[double]: 10.0
+
+  - Id[string]: heating_time
+    Name[string]: heating_time
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Integrator
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    InitialValue[double]: 0.0
+
+  - Id[string]: temperature_display
+    Name[string]: temperature_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: heater_display
+    Name[string]: heater_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: heating_time_display
+    Name[string]: heating_time_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+Links:
+  - Id[string]: setpoint_0_to_error_0
+    Name[string]: setpoint_0_to_error_0
+    SourceBlockId[string]: setpoint
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: error
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: temperature_0_to_error_1
+    Name[string]: temperature_0_to_error_1
+    SourceBlockId[string]: temperature
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: error
+    DestinationPortIdx[int]: 1
+
+  - Id[string]: error_0_to_heater_0
+    Name[string]: error_0_to_heater_0
+    SourceBlockId[string]: error
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: heater
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: ambient_0_to_heat_balance_0
+    Name[string]: ambient_0_to_heat_balance_0
+    SourceBlockId[string]: ambient
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: heat_balance
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: temperature_0_to_heat_balance_1
+    Name[string]: temperature_0_to_heat_balance_1
+    SourceBlockId[string]: temperature
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: heat_balance
+    DestinationPortIdx[int]: 1
+
+  - Id[string]: heater_0_to_heat_balance_2
+    Name[string]: heater_0_to_heat_balance_2
+    SourceBlockId[string]: heater
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: heat_balance
+    DestinationPortIdx[int]: 2
+
+  - Id[string]: heat_balance_0_to_temperature_0
+    Name[string]: heat_balance_0_to_temperature_0
+    SourceBlockId[string]: heat_balance
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: temperature
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: heater_0_to_heating_time_0
+    Name[string]: heater_0_to_heating_time_0
+    SourceBlockId[string]: heater
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: heating_time
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: temperature_0_to_temperature_display_0
+    Name[string]: temperature_0_to_temperature_display_0
+    SourceBlockId[string]: temperature
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: temperature_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: heater_0_to_heater_display_0
+    Name[string]: heater_0_to_heater_display_0
+    SourceBlockId[string]: heater
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: heater_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: heating_time_0_to_heating_time_display_0
+    Name[string]: heating_time_0_to_heating_time_display_0
+    SourceBlockId[string]: heating_time
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: heating_time_display
+    DestinationPortIdx[int]: 0

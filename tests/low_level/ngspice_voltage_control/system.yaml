@@ -1,0 +1,124 @@
+# An RC filter simulated by ngspice, in a loop with an integral controller with a period of 0.1 ms
+# u[k + 1] = u[k] + 0.05 (2 - v[k])
+Blocks:
+  - Id[string]: reference
+    Name[string]: reference
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Constant
+    InputPortNumber[int]: 0
+    InputPortTypes[vector<string>]: []
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Value[double]: 2.0
+
+  - Id[string]: error
+    Name[string]: error
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Adder
+    InputPortNumber[int]: 2
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Gains[vector<double>]: [0.05, -0.05]
+
+  - Id[string]: control
+    Name[string]: control
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Accumulator
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    InitialValue[double]: 0.0
+    SampleTime[double]: 0.0001
+
+  - Id[string]: circuit
+    Name[string]: circuit
+    BlockType[string]: Ngspice
+    BlockClass[string]: NgspiceBlocks/Ngspice
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 2
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    NetlistPath[string]: ./rc_filter.cir
+    NgspiceLibraryPath[string]: ""
+    InputSources[vector<string>]: [Vdrive]
+    OutputVectors[vector<string>]: ["v(out)", "i(Vdrive)"]
+    SampleTime[double]: 0.0001
+
+  - Id[string]: control_display
+    Name[string]: control_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: voltage_display
+    Name[string]: voltage_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: current_display
+    Name[string]: current_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+Links:
+  - Id[string]: reference_0_to_error_0
+    Name[string]: reference_0_to_error_0
+    SourceBlockId[string]: reference
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: error
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: circuit_0_to_error_1
+    Name[string]: circuit_0_to_error_1
+    SourceBlockId[string]: circuit
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: error
+    DestinationPortIdx[int]: 1
+
+  - Id[string]: error_0_to_control_0
+    Name[string]: error_0_to_control_0
+    SourceBlockId[string]: error
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: control
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: control_0_to_circuit_0
+    Name[string]: control_0_to_circuit_0
+    SourceBlockId[string]: control
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: circuit
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: control_0_to_control_display_0
+    Name[string]: control_0_to_control_display_0
+    SourceBlockId[string]: control
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: control_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: circuit_0_to_voltage_display_0
+    Name[string]: circuit_0_to_voltage_display_0
+    SourceBlockId[string]: circuit
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: voltage_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: circuit_1_to_current_display_0
+    Name[string]: circuit_1_to_current_display_0
+    SourceBlockId[string]: circuit
+    SourcePortIdx[int]: 1
+    DestinationBlockId[string]: current_display
+    DestinationPortIdx[int]: 0

@@ -1,0 +1,159 @@
+# A pendulum with blocks of three types: the integrators are basic blocks, the gravity is C++ code from a shared library,
+# and the friction is a class of a Python file. The motor stops when the angle goes over 1 rad, and it needs the zero crossings of the
+# shared library to find the instant
+Blocks:
+  - Id[string]: angle
+    Name[string]: angle
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Integrator
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    InitialValue[double]: 0.0
+
+  - Id[string]: speed
+    Name[string]: speed
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Integrator
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    InitialValue[double]: 0.0
+
+  - Id[string]: torque
+    Name[string]: torque
+    BlockType[string]: SharedLibrary
+    BlockClass[string]: SharedLibraryBlocks/SharedLibrary
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 2
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    SharedLibraryPath[string]: ./build/libpendulum.so
+    ComputeFunctionName[string]: computePendulum
+    ZeroCrossingsFunctionName[string]: pendulumZeroCrossings
+    SampleTime[double]: -1.0
+
+  - Id[string]: friction
+    Name[string]: friction
+    BlockType[string]: BasicPython
+    BlockClass[string]: BasicBlocksPython/BasicPython
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    PythonFilePath[string]: ./friction.py
+    EntryPoint[string]: Friction
+    Parameters[string]: "{\"linear\": 0.1, \"quadratic\": 0.05}"
+    SampleTime[double]: -1.0
+    PythonVersion[string]: default
+    PythonEnvironment[string]: ""
+
+  - Id[string]: acceleration
+    Name[string]: acceleration
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Adder
+    InputPortNumber[int]: 3
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Gains[vector<double>]: [1.0, 1.0, 1.0]
+
+  - Id[string]: angle_display
+    Name[string]: angle_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: speed_display
+    Name[string]: speed_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: motor_display
+    Name[string]: motor_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+Links:
+  - Id[string]: speed_0_to_angle_0
+    Name[string]: speed_0_to_angle_0
+    SourceBlockId[string]: speed
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: angle
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: angle_0_to_torque_0
+    Name[string]: angle_0_to_torque_0
+    SourceBlockId[string]: angle
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: torque
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: speed_0_to_friction_0
+    Name[string]: speed_0_to_friction_0
+    SourceBlockId[string]: speed
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: friction
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: torque_0_to_acceleration_0
+    Name[string]: torque_0_to_acceleration_0
+    SourceBlockId[string]: torque
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: acceleration
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: torque_1_to_acceleration_1
+    Name[string]: torque_1_to_acceleration_1
+    SourceBlockId[string]: torque
+    SourcePortIdx[int]: 1
+    DestinationBlockId[string]: acceleration
+    DestinationPortIdx[int]: 1
+
+  - Id[string]: friction_0_to_acceleration_2
+    Name[string]: friction_0_to_acceleration_2
+    SourceBlockId[string]: friction
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: acceleration
+    DestinationPortIdx[int]: 2
+
+  - Id[string]: acceleration_0_to_speed_0
+    Name[string]: acceleration_0_to_speed_0
+    SourceBlockId[string]: acceleration
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: speed
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: angle_0_to_angle_display_0
+    Name[string]: angle_0_to_angle_display_0
+    SourceBlockId[string]: angle
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: angle_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: speed_0_to_speed_display_0
+    Name[string]: speed_0_to_speed_display_0
+    SourceBlockId[string]: speed
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: speed_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: torque_1_to_motor_display_0
+    Name[string]: torque_1_to_motor_display_0
+    SourceBlockId[string]: torque
+    SourcePortIdx[int]: 1
+    DestinationBlockId[string]: motor_display
+    DestinationPortIdx[int]: 0

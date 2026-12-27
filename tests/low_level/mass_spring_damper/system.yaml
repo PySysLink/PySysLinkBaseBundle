@@ -1,0 +1,144 @@
+# Step response of an underdamped mass-spring-damper system
+# 2 x'' + 0.8 x' + 50 x = F, where the force F is 10 from the second 1
+Blocks:
+  - Id[string]: force
+    Name[string]: force
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/TableSource
+    InputPortNumber[int]: 0
+    InputPortTypes[vector<string>]: []
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Times[vector<double>]: [1.0, 1.0]
+    Values[vector<double>]: [0.0, 10.0]
+
+  - Id[string]: total_force
+    Name[string]: total_force
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Adder
+    InputPortNumber[int]: 3
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double, FullySupportedSignalValue.double, FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Gains[vector<double>]: [1.0, -0.8, -50.0]
+
+  - Id[string]: inverse_mass
+    Name[string]: inverse_mass
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Gain
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    Gain[double]: 0.5
+
+  - Id[string]: velocity
+    Name[string]: velocity
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Integrator
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    InitialValue[double]: 0.0
+
+  - Id[string]: position
+    Name[string]: position
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Integrator
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 1
+    OutputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    InitialValue[double]: 0.0
+
+  - Id[string]: force_display
+    Name[string]: force_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: velocity_display
+    Name[string]: velocity_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+  - Id[string]: position_display
+    Name[string]: position_display
+    BlockType[string]: BasicCpp
+    BlockClass[string]: BasicBlocks/Display
+    InputPortNumber[int]: 1
+    InputPortTypes[vector<string>]: [FullySupportedSignalValue.double]
+    OutputPortNumber[int]: 0
+    OutputPortTypes[vector<string>]: []
+
+Links:
+  - Id[string]: force_0_to_total_force_0
+    Name[string]: force_0_to_total_force_0
+    SourceBlockId[string]: force
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: total_force
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: velocity_0_to_total_force_1
+    Name[string]: velocity_0_to_total_force_1
+    SourceBlockId[string]: velocity
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: total_force
+    DestinationPortIdx[int]: 1
+
+  - Id[string]: position_0_to_total_force_2
+    Name[string]: position_0_to_total_force_2
+    SourceBlockId[string]: position
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: total_force
+    DestinationPortIdx[int]: 2
+
+  - Id[string]: total_force_0_to_inverse_mass_0
+    Name[string]: total_force_0_to_inverse_mass_0
+    SourceBlockId[string]: total_force
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: inverse_mass
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: inverse_mass_0_to_velocity_0
+    Name[string]: inverse_mass_0_to_velocity_0
+    SourceBlockId[string]: inverse_mass
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: velocity
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: velocity_0_to_position_0
+    Name[string]: velocity_0_to_position_0
+    SourceBlockId[string]: velocity
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: position
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: force_0_to_force_display_0
+    Name[string]: force_0_to_force_display_0
+    SourceBlockId[string]: force
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: force_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: velocity_0_to_velocity_display_0
+    Name[string]: velocity_0_to_velocity_display_0
+    SourceBlockId[string]: velocity
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: velocity_display
+    DestinationPortIdx[int]: 0
+
+  - Id[string]: position_0_to_position_display_0
+    Name[string]: position_0_to_position_display_0
+    SourceBlockId[string]: position
+    SourcePortIdx[int]: 0
+    DestinationBlockId[string]: position_display
+    DestinationPortIdx[int]: 0

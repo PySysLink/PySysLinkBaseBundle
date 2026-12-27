@@ -1,0 +1,6 @@
+RC filter with a time constant of 1 ms
+Vdrive in 0 dc 0 external
+R1 in out 1k
+C1 out 0 1u
+.tran 1u 25m
+.end
