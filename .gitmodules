@@ -13,3 +13,15 @@
 [submodule "submodules/BlockLibrariesBasicBlocksBasicCpp"]
 	path = submodules/BlockLibrariesBasicBlocksBasicCpp
 	url = git@github.com:PySysLink/BlockLibrariesBasicBlocksBasicCpp.git
+[submodule "submodules/BlockTypeSupportsNgspice"]
+	path = submodules/BlockTypeSupportsNgspice
+	url = git@github.com:PySysLink/BlockTypeSupportsNgspice.git
+[submodule "submodules/BlockTypeSupportsFMU"]
+	path = submodules/BlockTypeSupportsFMU
+	url = git@github.com:PySysLink/BlockTypeSupportsFMU.git
+[submodule "submodules/BlockTypeSupportsGHDL"]
+	path = submodules/BlockTypeSupportsGHDL
+	url = git@github.com:PySysLink/BlockTypeSupportsGHDL.git
+[submodule "submodules/BlockTypeSupportsSharedLibrary"]
+	path = submodules/BlockTypeSupportsSharedLibrary
+	url = git@github.com:PySysLink/BlockTypeSupportsSharedLibrary.git

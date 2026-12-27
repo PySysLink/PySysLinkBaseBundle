@@ -40,51 +40,49 @@ message(STATUS "Bundle staging directory: ${BUNDLE_INSTALL_PREFIX}")
 # Common CMake arguments
 # ------------------------------------------------------------
 
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+# The staging directory goes in CMAKE_PREFIX_PATH so that the components are built against the ones of this bundle, and
+# not against the ones that may already be installed in the system.
 set(COMMON_CMAKE_ARGS
     -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
     -DCMAKE_INSTALL_PREFIX=${BUNDLE_INSTALL_PREFIX}
+    -DCMAKE_PREFIX_PATH=${BUNDLE_INSTALL_PREFIX}
+    -DBUILD_TESTING=OFF
 )
 
 # ------------------------------------------------------------
 # Components
 # ------------------------------------------------------------
 
-ExternalProject_Add(
-    PySysLinkBase
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/PySysLinkBase
-    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
-    BUILD_ALWAYS OFF
-)
+set(BUNDLE_COMPONENTS "")
 
-ExternalProject_Add(
-    BlockTypeSupportsBasicCpp
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockTypeSupportsBasicCpp
-    DEPENDS PySysLinkBase
-    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
-)
+# add_component(<name of the submodule> [<components that it needs>...])
+function(add_component NAME)
+    ExternalProject_Add(
+        ${NAME}
+        SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/${NAME}
+        DEPENDS ${ARGN}
+        CMAKE_ARGS ${COMMON_CMAKE_ARGS}
+        # Look for changes in the sources each time that the bundle is built
+        BUILD_ALWAYS ON
+        # With Ninja, build one component at a time. Each one already uses all the cores.
+        USES_TERMINAL_BUILD ON
+    )
+    set(BUNDLE_COMPONENTS ${BUNDLE_COMPONENTS} ${NAME} PARENT_SCOPE)
+endfunction()
 
-ExternalProject_Add(
-    BlockTypeSupportsBasicPython
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockTypeSupportsBasicPython
-    DEPENDS PySysLinkBase
-    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
-)
-
-ExternalProject_Add(
-    BlockTypeSupportsBasicCommunication
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockTypeSupportsBasicCommunication
-    DEPENDS PySysLinkBase
-    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
-)
-
-ExternalProject_Add(
-    BlockLibrariesBasicBlocksBasicCpp
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/BlockLibrariesBasicBlocksBasicCpp
-    DEPENDS
-        PySysLinkBase
-        BlockTypeSupportsBasicCpp
-    CMAKE_ARGS ${COMMON_CMAKE_ARGS}
-)
+add_component(PySysLinkBase)
+add_component(BlockTypeSupportsBasicCpp PySysLinkBase)
+add_component(BlockTypeSupportsBasicPython PySysLinkBase)
+add_component(BlockTypeSupportsBasicCommunication PySysLinkBase)
+add_component(BlockTypeSupportsFMU PySysLinkBase)
+add_component(BlockTypeSupportsGHDL PySysLinkBase)
+add_component(BlockTypeSupportsNgspice PySysLinkBase)
+add_component(BlockTypeSupportsSharedLibrary PySysLinkBase)
+add_component(BlockLibrariesBasicBlocksBasicCpp PySysLinkBase BlockTypeSupportsBasicCpp)
 
 # ------------------------------------------------------------
 # Aggregate target
@@ -93,24 +91,39 @@ ExternalProject_Add(
 add_custom_target(
     PySysLinkBaseBundle_All
     ALL
-    DEPENDS
-        PySysLinkBase
-        BlockTypeSupportsBasicCpp
-        BlockTypeSupportsBasicPython
-        BlockTypeSupportsBasicCommunication
-        BlockLibrariesBasicBlocksBasicCpp
+    DEPENDS ${BUNDLE_COMPONENTS}
 )
 
 # ------------------------------------------------------------
 # Install staged files
 # ------------------------------------------------------------
 
-install(
-    DIRECTORY
-        ${BUNDLE_INSTALL_PREFIX}/
-    DESTINATION .
-    USE_SOURCE_PERMISSIONS
-)
+foreach(STAGED_DIRECTORY bin include lib)
+    install(
+        DIRECTORY ${BUNDLE_INSTALL_PREFIX}/${STAGED_DIRECTORY}/
+        DESTINATION ${STAGED_DIRECTORY}
+        USE_SOURCE_PERMISSIONS
+        PATTERN "__pycache__" EXCLUDE
+    )
+endforeach()
+
+# The CMake files of the components have the path of the staging directory. Make them relative to their own location
+# (<prefix>/lib/cmake/<component>), so that plugins can be built against the installed bundle.
+install(CODE "set(BUNDLE_STAGING_PREFIX \"${BUNDLE_INSTALL_PREFIX}\")")
+install(CODE [[
+    file(GLOB COMPONENT_CMAKE_FILES
+        "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/PySysLinkBase/*.cmake"
+        "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/BlockTypeSupports*/*.cmake"
+        "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/lib/cmake/BlockLibraries*/*.cmake"
+    )
+    foreach(COMPONENT_CMAKE_FILE IN LISTS COMPONENT_CMAKE_FILES)
+        file(READ "${COMPONENT_CMAKE_FILE}" CONTENT)
+        string(REPLACE "${BUNDLE_STAGING_PREFIX}" "\${CMAKE_CURRENT_LIST_DIR}/../../.." NEW_CONTENT "${CONTENT}")
+        if(NOT NEW_CONTENT STREQUAL CONTENT)
+            file(WRITE "${COMPONENT_CMAKE_FILE}" "${NEW_CONTENT}")
+        endif()
+    endforeach()
+]])
 
 # ------------------------------------------------------------
 # CPack
@@ -129,7 +142,8 @@ set(CPACK_PACKAGE_VERSION
 set(CPACK_PACKAGE_FILE_NAME
     "${CPACK_PACKAGE_NAME}-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
 
-set(CPACK_PACKAGING_INSTALL_PREFIX "/")
+# CPACK_PACKAGING_INSTALL_PREFIX is not set: by default it is /usr for the DEB and the RPM, and the root of the package for
+# the TGZ.
 
 set(CPACK_GENERATOR "DEB;RPM;TGZ")
 
@@ -169,6 +183,10 @@ endif()
 
 set(CPACK_RPM_PACKAGE_LICENSE "Apache-2.0")
 set(CPACK_RPM_PACKAGE_RELEASE 1)
+
+# The VPI bridge is loaded by GHDL, which already has this library. Without this, the package could not be installed
+# without GHDL.
+set(CPACK_RPM_SPEC_MORE_DEFINE "%global __requires_exclude ^libghdlvpi\\\\.so.*$")
 
 
 include(CPack)

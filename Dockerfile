@@ -1,3 +1,26 @@
+# GHDL is needed to build BlockTypeSupportsGHDL, and there is no package for Rocky Linux 8. It is built in its own stage
+# because the GNAT package (from EPEL) needs an older gcc than the last one of the distribution, hence the --nobest.
+FROM rockylinux:8 AS ghdl-builder
+
+RUN dnf -y install epel-release dnf-plugins-core && \
+    dnf config-manager --set-enabled powertools && \
+    dnf -y --nobest install \
+        gcc-gnat-8.5.0-27.el8 \
+        libgnat-static-8.5.0-27.el8 \
+        gcc-c++ \
+        make \
+        git \
+        diffutils \
+        zlib-devel
+
+RUN git clone --depth 1 --branch v5.1.1 \
+        https://github.com/ghdl/ghdl.git /tmp/ghdl && \
+    cd /tmp/ghdl && \
+    ./configure --prefix=/opt/ghdl && \
+    make GNATMAKE="gnatmake -j0" && \
+    make install
+
+
 FROM rockylinux:8
 
 
@@ -116,8 +139,15 @@ RUN git clone --depth 1 --branch v1.14.1 \
     rm -rf /tmp/spdlog
 
     
+# GHDL
+COPY --from=ghdl-builder /opt/ghdl /opt/ghdl
+ENV PATH="/opt/ghdl/bin:${PATH}"
+
 WORKDIR /opt/pysyslink
 
+# Optional limit of simultaneous compilations, for computers with little memory:
+#   docker build --build-arg CMAKE_BUILD_PARALLEL_LEVEL=8 .
+ARG CMAKE_BUILD_PARALLEL_LEVEL
 
 COPY . .
 

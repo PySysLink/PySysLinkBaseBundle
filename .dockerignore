@@ -1,0 +1,10 @@
+# Not needed to build the bundle in the container
+**/.git
+**/build
+**/build_*
+**/__pycache__
+_CPack_Packages
+artifacts
+*.deb
+*.rpm
+*.tar.gz
