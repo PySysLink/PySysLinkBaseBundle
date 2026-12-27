@@ -1,6 +1,11 @@
 # PySysLinkBaseBundle
 Installation utility for PySysLinkBase
 
+## Log messages
+
+`-DPYSYSLINK_LOGGING=OFF` builds the engine and all the plugins without log messages, and without spdlog nor fmt. The options
+to choose the messages to show are in the README of PySysLinkBase.
+
 ## Tests
 
 With the option `BUNDLE_TESTS`, the bundle also builds the tests of all the components:

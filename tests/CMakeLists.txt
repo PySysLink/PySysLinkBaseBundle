@@ -13,7 +13,7 @@ if(PYTHON_TESTS_ERROR EQUAL 0)
     foreach(LEVEL low_level high_level)
         add_test(NAME ${LEVEL}_models COMMAND ${Python3_EXECUTABLE} -m pytest -q -p no:cacheprovider ${CMAKE_CURRENT_SOURCE_DIR}/test_${LEVEL}.py)
         set_tests_properties(${LEVEL}_models PROPERTIES ENVIRONMENT
-            "PYTHONDONTWRITEBYTECODE=1;PYSYSLINK_PREFIX=${BUNDLE_INSTALL_PREFIX};REFERENCE_FMUS_DIR=${BINARY_DIR}/tests/reference_fmus")
+            "PYTHONDONTWRITEBYTECODE=1;PYSYSLINK_PREFIX=${BUNDLE_INSTALL_PREFIX};PYSYSLINK_LOGGING=$<BOOL:${PYSYSLINK_LOGGING}>;REFERENCE_FMUS_DIR=${BINARY_DIR}/tests/reference_fmus")
     endforeach()
 else()
     message(STATUS "The reference models will not be tested, they need the Python packages pytest, scipy and pysyslink_toolkit")

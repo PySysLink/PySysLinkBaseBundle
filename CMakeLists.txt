@@ -52,6 +52,9 @@ set(COMMON_CMAKE_ARGS
     -DCMAKE_PREFIX_PATH=${BUNDLE_INSTALL_PREFIX}
 )
 
+# The plugins take this option from the package of PySysLinkBase
+option(PYSYSLINK_LOGGING "Include the log messages. Without them, spdlog and fmt are not needed" ON)
+
 # The tests of the components, and the ones in the tests folder, that need all of them. Run them with ctest.
 option(BUNDLE_TESTS "Build the tests" OFF)
 if(BUNDLE_TESTS)
@@ -74,11 +77,15 @@ function(add_component NAME)
     if(NAME IN_LIST COMPONENTS_WITHOUT_TESTS)
         set(COMPONENT_TESTS OFF)
     endif()
+    set(COMPONENT_ARGS "")
+    if(NAME STREQUAL "PySysLinkBase")
+        set(COMPONENT_ARGS -DPYSYSLINK_LOGGING=${PYSYSLINK_LOGGING})
+    endif()
     ExternalProject_Add(
         ${NAME}
         SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/${NAME}
         DEPENDS ${ARGN}
-        CMAKE_ARGS ${COMMON_CMAKE_ARGS} -DBUILD_TESTING=${COMPONENT_TESTS}
+        CMAKE_ARGS ${COMMON_CMAKE_ARGS} -DBUILD_TESTING=${COMPONENT_TESTS} ${COMPONENT_ARGS}
         # Look for changes in the sources each time that the bundle is built
         BUILD_ALWAYS ON
         # With Ninja, build one component at a time. Each one already uses all the cores.

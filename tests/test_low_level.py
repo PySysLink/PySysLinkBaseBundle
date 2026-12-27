@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 import reference
-from simulation import ENVIRONMENT, MODELS, edit_yaml, run_simulator, simulate_low_level
+from simulation import ENVIRONMENT, HAS_LOGGING, MODELS, edit_yaml, run_simulator, simulate_low_level
 
 # The order of the blocks and links of the files must not change the results
 ORDERS = (None, 1, 2)
@@ -265,7 +265,31 @@ def test_disconnected_input(low_level_model):
     edit_yaml(model / "system.yaml", disconnect)
     run = run_simulator(model)
     assert run.returncode == 0, run.stdout + run.stderr
-    assert "Block position (position) has nothing connected to the input port 0" in run.stdout
+    if HAS_LOGGING:
+        assert "WARN  [engine/parsing] Block position (position) has nothing connected to the input port 0" in run.stderr
+
+
+def test_log_levels(low_level_model):
+    model = low_level_model("mass_spring_damper")
+
+    def get_topics(*arguments):
+        run = run_simulator(model, *arguments)
+        assert run.returncode == 0, run.stderr
+        assert run.stdout.count("\n") == (0 if "silent" in arguments else 1), "The messages must not be in the standard output"
+        return {line.split("[")[1].split("]")[0] for line in run.stderr.splitlines() if " DEBUG " in line}
+
+    assert get_topics() == get_topics("--log-level", "silent") == set()
+    if HAS_LOGGING:
+        assert get_topics("--verbose", "solver,engine/loop,plugin/cpp") == {"engine/solver", "engine/loop", "plugin/cpp"}
+        assert get_topics("--extra-verbose") > get_topics("--verbose", "engine") > {"engine/parsing", "engine/plugins", "engine/signals"}
+        assert 'There is no log topic "solvers"' in run_simulator(model, "--verbose", "solvers").stderr
+
+
+def test_silent_error(low_level_model):
+    model = low_level_model("mass_spring_damper")
+    edit_yaml(model / "system.yaml", set_unknown_block)
+    run = run_simulator(model, "--log-level", "silent")
+    assert (run.returncode, run.stdout, run.stderr) == (1, "", "")
 
 
 def link_twice(system):

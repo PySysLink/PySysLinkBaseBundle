@@ -14,6 +14,7 @@ PREFIX = os.environ.get("PYSYSLINK_PREFIX", "/usr/local")
 SIMULATOR = os.path.join(PREFIX, "bin", "PySysLinkBase")
 BLOCK_TYPE_SUPPORTS = Path(PREFIX, "lib", "pysyslink_plugins", "block_type_supports")
 MODELS = Path(__file__).parent
+HAS_LOGGING = os.environ.get("PYSYSLINK_LOGGING", "1") != "0"  # If the simulator was built with log messages
 ENVIRONMENT = {
     **os.environ,
     "PATH": os.path.join(PREFIX, "bin") + os.pathsep + os.environ["PATH"],
