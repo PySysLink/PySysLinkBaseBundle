@@ -266,7 +266,7 @@ def test_disconnected_input(low_level_model):
     run = run_simulator(model)
     assert run.returncode == 0, run.stdout + run.stderr
     if HAS_LOGGING:
-        assert "WARN  [engine/parsing] Block position (position) has nothing connected to the input port 0" in run.stderr
+        assert "WARN  [engine/parsing] Block 'position' (BasicBlocks/Integrator, id position) has nothing connected to the input port 0" in run.stderr
 
 
 def test_log_levels(low_level_model):
@@ -318,7 +318,9 @@ def change_port_type(system):
 
 
 @pytest.mark.parametrize("edit, message", [
-    (link_twice, "total_force"), (close_algebraic_loop, "(?i)algebraic"), (set_unknown_block, "Unknown"),
+    (link_twice, r"Block 'total_force' \(BasicBlocks/Adder, id total_force\) has more than one link"),
+    (close_algebraic_loop, r"(?i)algebraic.*'velocity' \(BasicBlocks/Gain, id velocity\)"),
+    (set_unknown_block, r"Error creating block '.*' \(BasicBlocks/Unknown, id .*\): "),
     (set_unknown_type, "UnknownSupport"), (set_unknown_destination, "unknown"), (change_port_type, "force")])
 def test_wrong_system(low_level_model, edit, message):
     """The simulation has to fail, with a message that says where is the problem"""

@@ -13,7 +13,7 @@ import pytest
 from scipy.linalg import solve_continuous_are
 
 import reference
-from simulation import run_toolkit, simulate_high_level
+from simulation import Results, run_toolkit, simulate_high_level
 
 # The order of the blocks and links of the files must not change the results
 ORDERS = (None, 1, 2)
@@ -202,6 +202,22 @@ def test_vhdl_filter(high_level_model, requires, shuffle):
     np.testing.assert_array_equal(results["filter_scope"].values, averages)
 
 
+def test_default_configuration(high_level_model):
+    """The files of the toolkit configuration and the simulation options are optional"""
+    model = high_level_model("signal_filter")
+    expected = simulate_high_level(model)
+    for file in ("simulation_options.yaml", "toolkit_config.yaml", "simulation_output.json"):
+        (model / file).unlink()
+    path = edit_model(model, lambda blocks, system: system.update(simulation_configuration="", toolkit_configuration_path=""))
+    run = run_toolkit("run", path)
+    assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-3000:]
+    results = Results(model / "model_simulation_output.json")
+    assert set(results) == set(expected)
+    for name, signal in expected.items():
+        np.testing.assert_allclose(results[name].times, signal.times)
+        np.testing.assert_allclose(results[name].values, signal.values)
+
+
 def edit_model(model, edit):
     path = model / "model.pslk"
     system = json.loads(path.read_text())
@@ -212,7 +228,7 @@ def edit_model(model, edit):
 
 @pytest.mark.parametrize("command", ["compile", "run"])
 @pytest.mark.parametrize("edit, message", [
-    (lambda blocks, system: blocks["reference"]["properties"]["FinalValue"].update(value="unknown_variable"), "(?s)FinalValue.*reference.*unknown_variable"),
+    (lambda blocks, system: blocks["reference"]["properties"]["FinalValue"].update(value="unknown_variable"), r"(?s)'reference' \(Step, id reference\).*FinalValue.*unknown_variable"),
     (lambda blocks, system: blocks["controller"].update(blockType="Unknown"), "Unknown"),
     (lambda blocks, system: blocks["controller"]["properties"]["FilterCoefficient"].update(value=0), "(?s)controller.*FilterCoefficient"),
 ])
