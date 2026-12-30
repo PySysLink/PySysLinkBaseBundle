@@ -1,5 +1,104 @@
 # PySysLinkBaseBundle
-Installation utility for PySysLinkBase
+Builds and installs PySysLinkBase, the simulation engine of PySysLink, with all its plugins: the ones for blocks in C++, Python,
+shared libraries, FMU, GHDL, Ngspice and communications, and the library of basic blocks.
+
+To draw the models or simulate them from Python, `pysyslink_toolkit` and the VS Code extension are also needed.
+
+## Installation
+
+The [releases](https://github.com/PySysLink/PySysLinkBaseBundle/releases) have packages that are already built, so the rest of
+this section is only needed to build the bundle from its sources:
+
+```sh
+sudo dnf install ./PySysLinkBaseBundle-*.rpm   # Fedora, RHEL...
+sudo apt install ./PySysLinkBaseBundle-*.deb   # Debian, Ubuntu...
+```
+
+### 1. Get the sources
+
+Each component is a submodule:
+
+```sh
+git clone --recurse-submodules git@github.com:PySysLink/PySysLinkBaseBundle.git
+cd PySysLinkBaseBundle
+```
+
+The submodules have SSH addresses. Without an SSH key in GitHub, use HTTPS for all of them:
+
+```sh
+git -c url."https://github.com/".insteadOf="git@github.com:" clone --recurse-submodules https://github.com/PySysLink/PySysLinkBaseBundle.git
+```
+
+To update them later: `git pull --recurse-submodules && git submodule update --init --recursive`.
+
+### 2. Install the dependencies
+
+In Fedora:
+
+```sh
+sudo dnf install gcc-c++ cmake ninja-build git pkgconf-pkg-config boost-devel eigen3-devel yaml-cpp-devel yaml-cpp-static \
+    hdf5-devel hdf5-static highfive-devel libaec-static zlib-ng-compat-devel zlib-ng-compat-static libstdc++-static \
+    spdlog-devel fmt-devel open62541-devel ghdl python3-devel
+```
+
+Python has to be 3.11 or newer. The Ngspice blocks also need the package `libngspice`, only to simulate them. CMake downloads
+some other libraries when the bundle is built, so it needs an internet connection.
+
+The static libraries are searched in `/usr/lib64`, so the bundle can not be built directly in distributions that have them in
+other folder, like Debian and Ubuntu. Use [Docker](#packages) there.
+
+### 3. Build and install
+
+```sh
+cmake -S . -B build -G Ninja
+cmake --build build
+sudo cmake --install build
+```
+
+It is installed in `/usr/local`. To install it only for your user, without `sudo`, replace the last command with
+`cmake --install build --prefix ~/.local`. `PySysLinkBase` has to be in the `PATH`, so `~/.local/bin` too. Do not install it in both
+places: the first one of the `PATH` is used.
+
+The build uses all the cores. If there is not enough memory, limit the simultaneous compilations with
+`CMAKE_BUILD_PARALLEL_LEVEL=4 cmake --build build`.
+
+After changing the sources, repeat the last two commands: only what has changed is compiled again.
+
+To check the installation:
+
+```sh
+PySysLinkBase --help
+```
+
+To remove it, delete the files of the list that the installation writes. Install it again before, as `cpack` changes that list:
+
+```sh
+sudo cmake --install build
+sudo xargs -d '\n' rm < build/install_manifest.txt
+```
+
+### Packages
+
+After the build, `cpack` creates the `.rpm`, `.deb` and `.tar.gz` packages in the folder `build`. It needs `rpm-build`:
+
+```sh
+sudo rm -f build/install_manifest.txt   # After installing with sudo, cpack can not replace it
+cd build && cpack
+```
+
+These packages only work in distributions as new as the one where they are built, and with the same libraries. The ones of the
+releases are built with the [Dockerfile](Dockerfile), in Rocky Linux 8, so that they work in most of the distributions. It has
+all the dependencies, and it is also the way to build the bundle in any other distribution:
+
+```sh
+docker build -t pysyslink-build .
+docker create --name pysyslink-build pysyslink-build
+docker cp pysyslink-build:/opt/pysyslink/artifacts .
+docker rm pysyslink-build
+```
+
+The packages are in the folder `artifacts`. Add `--build-arg CMAKE_BUILD_PARALLEL_LEVEL=4` to the first command to limit the
+simultaneous compilations.
 
 ## Log messages
 

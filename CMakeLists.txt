@@ -81,6 +81,11 @@ function(add_component NAME)
     if(NAME STREQUAL "PySysLinkBase")
         set(COMPONENT_ARGS -DPYSYSLINK_LOGGING=${PYSYSLINK_LOGGING})
     endif()
+    # CMAKE_PREFIX_PATH does not change the packages that a previous build has already found in other place
+    foreach(DEPENDENCY ${ARGN})
+        string(REGEX REPLACE "^(BlockTypeSupports.*)$" "\\1Support" PACKAGE ${DEPENDENCY})
+        list(APPEND COMPONENT_ARGS -D${PACKAGE}_DIR=${BUNDLE_INSTALL_PREFIX}/lib/cmake/${PACKAGE})
+    endforeach()
     ExternalProject_Add(
         ${NAME}
         SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/submodules/${NAME}
