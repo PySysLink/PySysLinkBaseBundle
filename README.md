@@ -1,18 +1,39 @@
 # PySysLinkBaseBundle
-Builds and installs PySysLinkBase, the simulation engine of PySysLink, with all its plugins: the ones for blocks in C++, Python,
-shared libraries, FMU, GHDL, Ngspice and communications, and the library of basic blocks.
 
-To draw the models or simulate them from Python, `pysyslink_toolkit` and the VS Code extension are also needed.
+Simulation engine of [PySysLink](https://github.com/PySysLink), an open source framework for the simulation of dynamic systems with block diagrams. This repository builds the packages that install the engine with all its plugins and its library of basic blocks.
+
+**[Documentation](https://pysyslink.readthedocs.io/en/latest/)** · [Installation](https://pysyslink.readthedocs.io/en/latest/installation.html) · [Releases](https://github.com/PySysLink/PySysLinkBaseBundle/releases)
 
 ## Installation
 
-The [releases](https://github.com/PySysLink/PySysLinkBaseBundle/releases) have packages that are already built, so the rest of
-this section is only needed to build the bundle from its sources:
+Download the package for your distribution from the [releases](https://github.com/PySysLink/PySysLinkBaseBundle/releases), and install it:
 
 ```sh
-sudo dnf install ./PySysLinkBaseBundle-*.rpm   # Fedora, RHEL...
 sudo apt install ./PySysLinkBaseBundle-*.deb   # Debian, Ubuntu...
+sudo dnf install ./PySysLinkBaseBundle-*.rpm   # Fedora, RHEL...
 ```
+
+To draw the models and simulate them, the Python package `pysyslink-toolkit` and the extension of VS Code are also needed. They are described in the [installation](https://pysyslink.readthedocs.io/en/latest/installation.html) page.
+
+## Components
+
+Each one is a submodule with its own repository:
+
+| Component | Content |
+|---|---|
+| [PySysLinkBase](https://github.com/PySysLink/PySysLinkBase) | The engine |
+| [BlockLibrariesBasicBlocksBasicCpp](https://github.com/PySysLink/BlockLibrariesBasicBlocksBasicCpp) | The basic blocks |
+| [BlockTypeSupportsBasicCpp](https://github.com/PySysLink/BlockTypeSupportsBasicCpp) | Libraries of C++ blocks |
+| [BlockTypeSupportsBasicPython](https://github.com/PySysLink/BlockTypeSupportsBasicPython) | Blocks with Python code |
+| [BlockTypeSupportsSharedLibrary](https://github.com/PySysLink/BlockTypeSupportsSharedLibrary) | Blocks with C++ code, and shared libraries |
+| [BlockTypeSupportsFMU](https://github.com/PySysLink/BlockTypeSupportsFMU) | FMU files |
+| [BlockTypeSupportsNgspice](https://github.com/PySysLink/BlockTypeSupportsNgspice) | SPICE circuits |
+| [BlockTypeSupportsGHDL](https://github.com/PySysLink/BlockTypeSupportsGHDL) | VHDL designs |
+| [BlockTypeSupportsBasicCommunication](https://github.com/PySysLink/BlockTypeSupportsBasicCommunication) | Communication with other programs, with OPC UA |
+
+## Building from the Sources
+
+The packages of the releases are enough to use PySysLink. This section is for the developers, and for the systems where they do not work.
 
 ### 1. Get the sources
 
@@ -45,7 +66,7 @@ Python has to be 3.11 or newer. The Ngspice blocks also need the package `libngs
 some other libraries when the bundle is built, so it needs an internet connection.
 
 The static libraries are searched in `/usr/lib64`, so the bundle can not be built directly in distributions that have them in
-other folder, like Debian and Ubuntu. Use [Docker](#packages) there.
+other folder, like Debian and Ubuntu. Use [Docker](#create-the-packages) there.
 
 ### 3. Build and install
 
@@ -77,7 +98,7 @@ sudo cmake --install build
 sudo xargs -d '\n' rm < build/install_manifest.txt
 ```
 
-### Packages
+### Create the packages
 
 After the build, `cpack` creates the `.rpm`, `.deb` and `.tar.gz` packages in the folder `build`. It needs `rpm-build`:
 
@@ -100,10 +121,9 @@ docker rm pysyslink-build
 The packages are in the folder `artifacts`. Add `--build-arg CMAKE_BUILD_PARALLEL_LEVEL=4` to the first command to limit the
 simultaneous compilations.
 
-## Log messages
+### Without log messages
 
-`-DPYSYSLINK_LOGGING=OFF` builds the engine and all the plugins without log messages, and without spdlog nor fmt. The options
-to choose the messages to show are in the README of PySysLinkBase.
+`-DPYSYSLINK_LOGGING=OFF` builds the engine and all the plugins without log messages, and without spdlog nor fmt.
 
 ## Tests
 
@@ -140,3 +160,13 @@ BlockTypeSupportsFMU with its tests.
 
 To add a model, create a folder with its files, and a function in `test_low_level.py` or `test_high_level.py` that calculates
 the expected results. `/usr/local` in the options of the models is replaced with the tested installation.
+
+## License
+
+PySysLinkBaseBundle and its components have the [GNU General Public License, version 3](LICENSE), except
+BlockLibrariesBasicBlocksBasicCpp, that has the Apache License 2.0. PySysLinkBase and the block type supports also have the
+[PySysLink Plugin Exception](https://github.com/PySysLink/PySysLinkBase/blob/main/PLUGIN_EXCEPTION.md): the plugins that add
+blocks to PySysLink can have any license, also a proprietary one.
+
+The packages also include other libraries. Their licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): update it
+when a dependency is added, or when its version changes in the [Dockerfile](Dockerfile).

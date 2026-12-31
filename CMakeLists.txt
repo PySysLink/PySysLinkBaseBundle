@@ -141,6 +141,17 @@ foreach(STAGED_DIRECTORY bin include lib)
     )
 endforeach()
 
+# All the packages need the texts of the licenses of the libraries that are linked statically
+install(
+    FILES LICENSE THIRD_PARTY_NOTICES.md submodules/PySysLinkBase/PLUGIN_EXCEPTION.md
+    DESTINATION share/doc/PySysLinkBaseBundle
+)
+install(
+    FILES submodules/BlockLibrariesBasicBlocksBasicCpp/LICENSE
+    DESTINATION share/doc/PySysLinkBaseBundle
+    RENAME LICENSE-BlockLibrariesBasicBlocksBasicCpp
+)
+
 # The CMake files of the components have the path of the staging directory. Make them relative to their own location
 # (<prefix>/lib/cmake/<component>), so that plugins can be built against the installed bundle.
 install(CODE "set(BUNDLE_STAGING_PREFIX \"${BUNDLE_INSTALL_PREFIX}\")")
@@ -169,6 +180,8 @@ set(CPACK_PACKAGE_CONTACT "pellousabiaga@gmail.com")
 
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY
     "PySysLink complete runtime bundle")
+
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
 
 set(CPACK_PACKAGE_VERSION
     ${PROJECT_VERSION})
@@ -215,7 +228,10 @@ endif()
 # RPM
 # ------------------------------------------------------------
 
-set(CPACK_RPM_PACKAGE_LICENSE "Apache-2.0")
+# The basic blocks are Apache-2.0, and the rest of PySysLink GPL-3.0-only. The other ones are of the libraries of
+# THIRD_PARTY_NOTICES.md
+set(CPACK_RPM_PACKAGE_LICENSE
+    "GPL-3.0-only AND Apache-2.0 AND MPL-2.0 AND BSD-3-Clause AND BSD-2-Clause AND MIT AND BSL-1.0 AND Zlib AND GPL-3.0-or-later WITH GCC-exception-3.1")
 set(CPACK_RPM_PACKAGE_RELEASE 1)
 
 # The VPI bridge is loaded by GHDL, which already has this library. Without this, the package could not be installed

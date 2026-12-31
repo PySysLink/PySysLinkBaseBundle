@@ -93,15 +93,20 @@ RUN git clone --depth 1 \
 ENV PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/local/lib64/pkgconfig:/usr/lib64/pkgconfig:/usr/share/pkgconfig
 
 
-RUN git clone --depth 1 https://github.com/erdc-cm/szip.git /tmp/szip && \
-    cd /tmp/szip && \
-    ./configure --prefix=/usr && \
-    make -j$(nproc) && \
-    make install && \
-    cp src/.libs/libsz.a /usr/lib64/libsz.a && \
-    cp src/.libs/libsz.so* /usr/lib64/ && \
-    ldconfig && \
-    rm -rf /tmp/szip
+# libaec, the free implementation of SZIP that HDF5 uses. The original one can not be used: its license only allows to
+# compress for non-commercial use, and that is not compatible with the GPL. The package of the distribution does not have
+# the static library.
+RUN git clone --depth 1 --branch v1.1.8 \
+        https://github.com/Deutsches-Klimarechenzentrum/libaec.git /tmp/libaec && \
+    cmake -S /tmp/libaec \
+        -B /tmp/libaec/build \
+        -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DBUILD_SHARED_LIBS=OFF \
+        -DBUILD_TESTING=OFF && \
+    cmake --build /tmp/libaec/build && \
+    cp /tmp/libaec/build/src/libsz.a /usr/lib64/libsz.a && \
+    rm -rf /tmp/libaec
 
 
 RUN git clone --depth 1 --branch 9.1.0 \
