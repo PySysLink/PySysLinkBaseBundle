@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(
     PySysLinkBaseBundle
-    VERSION 0.4.0
+    VERSION 0.4.1
 )
 
 include(ExternalProject)
@@ -79,7 +79,7 @@ function(add_component NAME)
     endif()
     set(COMPONENT_ARGS "")
     if(NAME STREQUAL "PySysLinkBase")
-        set(COMPONENT_ARGS -DPYSYSLINK_LOGGING=${PYSYSLINK_LOGGING})
+        set(COMPONENT_ARGS -DPYSYSLINK_LOGGING=${PYSYSLINK_LOGGING} -DPYSYSLINK_RELEASE_VERSION=${PROJECT_VERSION})
     endif()
     # CMAKE_PREFIX_PATH does not change the packages that a previous build has already found in other place
     foreach(DEPENDENCY ${ARGN})
