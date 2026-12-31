@@ -164,10 +164,30 @@ def test_mixed_languages(low_level_model, requires, pendulum_library, shuffle):
     np.testing.assert_allclose(results["speed_display"].values, expected[:, 1], atol=1e-4)
 
 
+def set_groups(system, **groups):
+    for block in system["Blocks"]:
+        if block["Id[string]"] in groups:
+            block["ContinuousSampleTimeGroup[int]"] = groups[block["Id[string]"]]
+
+
+def test_connected_solvers(low_level_model):
+    """Two solvers can not be connected directly, only through the blocks that sample the signal"""
+    model = low_level_model("mass_spring_damper")
+    edit_yaml(model / "system.yaml", lambda system: set_groups(system, force=1, position=1, velocity=2))
+    run = run_simulator(model)
+    assert run.returncode == 1
+    # The adder inherits its sample time, and it is connected to both
+    for text in ("id total_force", "id velocity", "ContinuousSampleTimeGroup", "ContinuousToDiscrete", "DiscreteToContinuous"):
+        assert text in run.stderr
+
+
 @pytest.mark.parametrize("version", ["fmi1_me", "fmi2", "fmi3"])
-def test_fmu_model_exchange(low_level_model, reference_fmu, version):
+@pytest.mark.parametrize("group", [None, 1])
+def test_fmu_model_exchange(low_level_model, reference_fmu, version, group):
     model = low_level_model("fmu_oscillator")
     shutil.copy(reference_fmu(version, "VanDerPol"), model)
+    if group is not None:
+        edit_yaml(model / "system.yaml", lambda system: set_groups(system, oscillator=group, integral=group))
     results = simulate_low_level(model)
     x0 = results["x0_display"]
     # The third state is the integral
